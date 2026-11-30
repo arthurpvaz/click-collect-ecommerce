@@ -9,13 +9,14 @@ Concentra as regras dos casos de uso UC01–UC13 e os "sistemas externos" simula
 import io
 import uuid
 from datetime import datetime, timedelta, timezone
-from zoneinfo import ZoneInfo
 
 import segno
 
 from db import get_conn
 
-FUSO = ZoneInfo("America/Sao_Paulo")
+# Horário de Brasília como offset fixo (UTC-3). Evitamos zoneinfo/tzdata, que pode não
+# existir no ambiente serverless do Vercel (causava 500 por falha de importação).
+FUSO = timezone(timedelta(hours=-3))
 PRAZO_HORAS = 48  # prazo padrão para retirada (UC05)
 
 STATUS_ATIVO = ("recebido", "em_separacao", "pronto")  # pedidos ainda "abertos"

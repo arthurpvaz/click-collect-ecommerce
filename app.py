@@ -25,6 +25,8 @@ app.secret_key = os.environ.get("SECRET_KEY", "dev-click-collect-mvp")
 
 @app.before_request
 def _ensure_db():
+    if request.path == "/health":
+        return  # diagnóstico não deve depender do init
     db.init_once()
 
 
@@ -248,6 +250,39 @@ def forcar_expiracao():  # UC13
     cancelados = svc.forcar_expiracao(pedido_id)
     flash(f"Expiração forçada. Pedidos cancelados: {cancelados}.", "ok")
     return redirect(url_for("admin"))
+
+
+@app.route("/health")
+def health():
+    """Diagnóstico de deploy: Python, qual variável de banco foi achada e se conecta.
+    Não expõe a senha. Útil para depurar o 500 no Vercel.
+    """
+    import sys
+    url, key = db.database_url()
+    info = {
+        "python": sys.version.split()[0],
+        "db_env_var": key or "NENHUMA ENCONTRADA",
+    }
+    if url:
+        try:
+            with db.get_conn() as conn, conn.cursor() as cur:
+                cur.execute("SELECT 1 AS ok")
+                info["db_connect"] = "ok" if cur.fetchone()["ok"] == 1 else "falhou"
+        except Exception as e:  # noqa: BLE001
+            info["db_connect"] = f"ERRO: {type(e).__name__}: {e}"
+    else:
+        info["db_connect"] = "sem URL — configure a variável de ambiente"
+    return info
+
+
+@app.errorhandler(Exception)
+def erro_geral(e):
+    # Se SHOW_ERRORS estiver definido (ex.: no Vercel durante a depuração), mostra o
+    # traceback real em vez de um 500 genérico. Remova a variável depois de resolver.
+    if os.environ.get("SHOW_ERRORS"):
+        import traceback
+        return "<pre>" + traceback.format_exc() + "</pre>", 500
+    raise e
 
 
 @app.errorhandler(404)
