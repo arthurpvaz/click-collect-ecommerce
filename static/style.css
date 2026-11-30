@@ -1,9 +1,9 @@
 :root {
-  --brand: #0a3d91;          /* azul marca */
-  --brand-2: #0a6cff;        /* azul vivo */
-  --brand-ink: #062a66;
-  --accent: #ff6a00;         /* laranja CTA */
-  --accent-dark: #e85d00;
+  --brand: #1f4e79;          /* azul marca (mesmo tom do ícone) */
+  --brand-2: #336094;        /* azul médio, menos vibrante */
+  --brand-ink: #163a5c;
+  --accent: #cf8042;         /* âmbar suave p/ CTA */
+  --accent-dark: #b86c2e;
   --ink: #16212e;
   --muted: #6b7684;
   --line: #e6e9ef;
