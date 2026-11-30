@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Checkout — Click &amp; Collect{% endblock %}
+{% block content %}
+  <h1>Finalizar pedido <span class="uc">(UC04)</span></h1>
+  <p class="muted">Retirada na <strong>{{ loja.nome }}</strong> — {{ loja.endereco }}</p>
+
+  <form method="post" action="{{ url_for('criar_pedido') }}">
+    <input type="hidden" name="loja_id" value="{{ loja.id }}">
+
+    <section class="bloco">
+      <h2>Resumo</h2>
+      <table class="tabela">
+        <thead><tr><th>Produto</th><th>Qtd</th><th>Preço</th><th>Subtotal</th></tr></thead>
+        <tbody>
+          {% for item in itens %}
+            <tr>
+              <td>{{ item.nome }}</td>
+              <td>{{ item.qtd }}</td>
+              <td>{{ item.preco | brl }}</td>
+              <td>{{ (item.preco * item.qtd) | brl }}
+                <input type="hidden" name="qtd_{{ item.id }}" value="{{ item.qtd }}"></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot><tr><th colspan="3">Total</th><th>{{ total | brl }}</th></tr></tfoot>
+      </table>
+    </section>
+
+    <section class="bloco">
+      <h2>Seus dados</h2>
+      <div class="campo">
+        <label for="cliente_nome">Nome completo</label>
+        <input type="text" id="cliente_nome" name="cliente_nome" required autocomplete="name">
+      </div>
+      <div class="campo">
+        <label for="cliente_email">E-mail (para notificações)</label>
+        <input type="email" id="cliente_email" name="cliente_email" required autocomplete="email">
+      </div>
+    </section>
+
+    <section class="bloco">
+      <h2>Autorizar outra pessoa a retirar <span class="uc">(UC06 — opcional)</span></h2>
+      <p class="hint">Se preenchido, essa pessoa poderá apresentar o código no balcão.</p>
+      <div class="campo">
+        <label for="autorizado_nome">Nome do terceiro autorizado</label>
+        <input type="text" id="autorizado_nome" name="autorizado_nome" autocomplete="off">
+      </div>
+      <div class="campo">
+        <label for="autorizado_doc">Documento do terceiro</label>
+        <input type="text" id="autorizado_doc" name="autorizado_doc" autocomplete="off">
+      </div>
+    </section>
+
+    <section class="bloco">
+      <h2>Pagamento <span class="uc">(simulado)</span></h2>
+      <fieldset class="radios">
+        <legend class="sr-only">Resultado do pagamento</legend>
+        <label><input type="radio" name="pagamento" value="aprovar" checked> Aprovar pagamento</label>
+        <label><input type="radio" name="pagamento" value="recusar"> Recusar (testar falha)</label>
+      </fieldset>
+    </section>
+
+    <div class="acoes">
+      <a class="btn" href="{{ url_for('loja', loja_id=loja.id) }}">&larr; Voltar</a>
+      <button type="submit" class="btn primary">Confirmar e pagar</button>
+    </div>
+  </form>
+{% endblock %}

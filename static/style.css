@@ -1,0 +1,181 @@
+:root {
+  --azul: #0b3d6b;
+  --azul-claro: #1769aa;
+  --verde: #1b7a43;
+  --vermelho: #b3261e;
+  --amarelo: #8a6d00;
+  --cinza: #5a6472;
+  --borda: #d6dbe2;
+  --bg: #f4f6f9;
+  --card: #ffffff;
+  --texto: #1b2430;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  color: var(--texto);
+  background: var(--bg);
+  line-height: 1.5;
+}
+
+a { color: var(--azul-claro); }
+a:hover { text-decoration: underline; }
+
+/* Acessibilidade: foco sempre visível */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid #ffbf47;
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute; left: -999px; top: 0;
+  background: var(--azul); color: #fff; padding: .6rem 1rem; z-index: 100;
+}
+.skip-link:focus { left: 0; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+
+/* Topbar e navegação */
+.topbar {
+  background: var(--azul); color: #fff;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  padding: .8rem 1.2rem; gap: 1rem;
+}
+.brand a { color: #fff; font-size: 1.25rem; font-weight: 700; text-decoration: none; }
+.brand span { font-weight: 400; opacity: .85; }
+.nav { display: flex; flex-wrap: wrap; gap: 1.2rem; }
+.nav-group { display: flex; flex-direction: column; }
+.nav-label { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; opacity: .7; }
+.nav-group a { color: #fff; margin-right: .8rem; }
+
+.clock {
+  background: #eaf2fb; color: var(--azul); text-align: center;
+  padding: .4rem; font-size: .9rem; border-bottom: 1px solid var(--borda);
+}
+
+.container { max-width: 980px; margin: 1.4rem auto; padding: 0 1.2rem; }
+
+.footer { text-align: center; color: var(--cinza); padding: 2rem 1rem; font-size: .85rem; }
+
+/* Flash */
+.flash-area { max-width: 980px; margin: 1rem auto 0; padding: 0 1.2rem; }
+.flash { padding: .7rem 1rem; border-radius: 8px; margin-bottom: .5rem; }
+.flash-ok { background: #e4f4ea; color: var(--verde); border: 1px solid #b7e0c5; }
+.flash-erro { background: #fbe6e5; color: var(--vermelho); border: 1px solid #f0bbb7; }
+
+/* Hero / CEP */
+.hero { background: var(--card); border: 1px solid var(--borda); border-radius: 12px; padding: 1.6rem; }
+.hero h1 { margin-top: 0; }
+.cep-form { margin-top: 1rem; }
+.cep-row { display: flex; gap: .6rem; flex-wrap: wrap; }
+.cep-form input, .balcao-form input { flex: 1; min-width: 220px; }
+.uc { font-size: .72rem; color: var(--cinza); font-weight: 400; }
+.hint { color: var(--cinza); font-size: .9rem; }
+.muted { color: var(--cinza); }
+
+/* Campos */
+input, select, button { font: inherit; }
+input[type="text"], input[type="email"], input[type="number"], select {
+  padding: .6rem .7rem; border: 1px solid var(--borda); border-radius: 8px; background: #fff;
+}
+.campo { margin-bottom: .9rem; display: flex; flex-direction: column; gap: .3rem; max-width: 460px; }
+.campo label { font-weight: 600; }
+fieldset.radios { border: 1px solid var(--borda); border-radius: 8px; }
+.radios label { display: inline-flex; gap: .4rem; margin-right: 1.2rem; }
+
+/* Botões */
+.btn {
+  display: inline-block; padding: .6rem 1rem; border-radius: 8px; border: 1px solid var(--azul);
+  background: #fff; color: var(--azul); cursor: pointer; text-decoration: none; font-weight: 600;
+}
+.btn:hover { background: #eaf2fb; text-decoration: none; }
+.btn.primary { background: var(--azul); color: #fff; }
+.btn.primary:hover { background: var(--azul-claro); }
+.btn.danger { border-color: var(--vermelho); color: var(--vermelho); }
+.btn.danger:hover { background: #fbe6e5; }
+.btn.grande { padding: .9rem 1.3rem; font-size: 1.05rem; }
+.acoes { display: flex; gap: .8rem; flex-wrap: wrap; margin: 1rem 0; align-items: center; }
+
+/* Cards de loja */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+.card { background: var(--card); border: 1px solid var(--borda); border-radius: 12px; padding: 1.1rem; }
+.card h3 { margin: 0 0 .3rem; }
+
+/* Tabelas */
+.tabela { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; }
+.tabela th, .tabela td { text-align: left; padding: .7rem .8rem; border-bottom: 1px solid var(--borda); }
+.tabela thead th { background: #eef2f7; }
+.tabela tfoot th { background: #eef2f7; }
+.tabela tr.indisponivel { opacity: .6; }
+
+/* Tags / status */
+.tag { display: inline-block; padding: .15rem .55rem; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+.tag.ok { background: #e4f4ea; color: var(--verde); }
+.tag.off { background: #fbe6e5; color: var(--vermelho); }
+.item-pendente { background: #fff3cd; color: var(--amarelo); }
+.item-separado { background: #e4f4ea; color: var(--verde); }
+.item-em_falta { background: #fbe6e5; color: var(--vermelho); }
+
+.status { font-size: 1.2rem; font-weight: 700; padding: .4rem .8rem; border-radius: 8px; display: inline-block; }
+.status-recebido { background: #eef2f7; color: var(--azul); }
+.status-em_separacao { background: #fff3cd; color: var(--amarelo); }
+.status-pronto { background: #e4f4ea; color: var(--verde); }
+.status-retirado { background: #dbeafe; color: var(--azul); }
+.status-cancelado { background: #fbe6e5; color: var(--vermelho); }
+
+.bloco { background: var(--card); border: 1px solid var(--borda); border-radius: 12px; padding: 1.2rem; margin: 1.2rem 0; }
+.bloco.alerta { border-color: #f0bbb7; background: #fff7f6; }
+.aviso { background: #fff3cd; color: var(--amarelo); padding: .6rem .8rem; border-radius: 8px; }
+
+/* Pedido */
+.pedido-grid { display: grid; grid-template-columns: 1fr 260px; gap: 1.2rem; }
+.codigo-box { text-align: center; }
+.qr { max-width: 180px; margin: 0 auto; }
+.qr svg { width: 100%; height: auto; }
+.codigo { font-size: 1.3rem; font-weight: 700; letter-spacing: .05em; margin: .4rem 0 0; }
+.timeline { list-style: none; padding-left: 0; }
+.timeline li { padding: .4rem 0; border-bottom: 1px dashed var(--borda); }
+.timeline .quando { color: var(--cinza); font-size: .85rem; }
+.falta-form { border-top: 1px solid var(--borda); padding-top: .8rem; margin-top: .8rem; }
+
+/* Fila / tablet */
+.filtro { margin: 1rem 0; display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.fila { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+.fila-card { background: var(--card); border: 1px solid var(--borda); border-radius: 12px; padding: 1rem; text-decoration: none; color: var(--texto); display: block; }
+.fila-card:hover { border-color: var(--azul-claro); text-decoration: none; }
+.fila-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: .3rem; }
+.acoes-celula { display: flex; gap: .5rem; flex-wrap: wrap; }
+.acoes-celula form { margin: 0; }
+
+/* Balcão */
+.resultado-balcao { border-radius: 12px; padding: 1.2rem; margin-top: 1.2rem; }
+.resultado-balcao.sucesso { background: #e4f4ea; border: 2px solid var(--verde); }
+.resultado-balcao.falha { background: #fbe6e5; border: 2px solid var(--vermelho); }
+.resultado-balcao h2 { margin-top: 0; }
+
+/* Notificações */
+.notificacoes { list-style: none; padding-left: 0; }
+.notif { background: var(--card); border: 1px solid var(--borda); border-left: 5px solid var(--azul-claro); border-radius: 8px; padding: .9rem 1rem; margin-bottom: .7rem; }
+.notif-pronto { border-left-color: var(--verde); }
+.notif-cancelado { border-left-color: var(--vermelho); }
+.notif-item_falta { border-left-color: var(--amarelo); }
+.notif-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: .3rem; }
+
+/* Responsivo — tablet e celular */
+@media (max-width: 760px) {
+  .pedido-grid { grid-template-columns: 1fr; }
+  .nav { width: 100%; }
+}
+
+/* Em telas de toque, alvos maiores (RNF: compatibilidade com tablets) */
+@media (pointer: coarse) {
+  .btn { padding: .85rem 1.2rem; }
+  .tabela-tablet th, .tabela-tablet td { padding: 1rem; font-size: 1.05rem; }
+  input[type="number"] { min-height: 2.6rem; width: 5rem; }
+}

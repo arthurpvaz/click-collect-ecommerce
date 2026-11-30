@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Comprar — Click &amp; Collect{% endblock %}
+{% block content %}
+  <section class="hero">
+    <h1>Compre online e retire na loja</h1>
+    <p>Escolha a unidade mais próxima pelo seu CEP, confira a disponibilidade em tempo real
+       e retire seu pedido com um código único.</p>
+    <form class="cep-form" method="get" action="{{ url_for('index') }}" role="search">
+      <label for="cep">Buscar loja por CEP <span class="uc">(UC02)</span></label>
+      <div class="cep-row">
+        <input type="text" id="cep" name="cep" value="{{ cep }}"
+               placeholder="Ex.: 01000-000" inputmode="numeric" autocomplete="postal-code">
+        <button type="submit">Buscar lojas</button>
+      </div>
+      {% if cep %}<p class="hint">Mostrando lojas próximas de <strong>{{ cep }}</strong>.
+        <a href="{{ url_for('index') }}">Ver todas</a>.</p>{% endif %}
+    </form>
+  </section>
+
+  <section aria-labelledby="lojas-h">
+    <h2 id="lojas-h">Escolha a loja para retirada <span class="uc">(UC01)</span></h2>
+    <div class="cards">
+      {% for loja in lojas %}
+        <article class="card">
+          <h3>{{ loja.nome }}</h3>
+          <p class="muted">CEP {{ loja.cep }}</p>
+          <p>{{ loja.endereco }}</p>
+          <a class="btn" href="{{ url_for('loja', loja_id=loja.id) }}">Ver produtos e estoque</a>
+        </article>
+      {% else %}
+        <p>Nenhuma loja encontrada para esse CEP.</p>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

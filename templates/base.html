@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Click &amp; Collect — MegaLoja Online{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <header class="topbar">
+    <div class="brand">
+      <a href="{{ url_for('index') }}">🛍️ MegaLoja <span>Click &amp; Collect</span></a>
+    </div>
+    <nav class="nav" aria-label="Áreas do sistema">
+      <div class="nav-group">
+        <span class="nav-label">Cliente</span>
+        <a href="{{ url_for('index') }}">Comprar</a>
+        <a href="{{ url_for('notificacoes') }}">Notificações</a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-label">Loja / Tablet</span>
+        <a href="{{ url_for('loja_fila') }}">Fila de separação</a>
+        <a href="{{ url_for('balcao') }}">Balcão</a>
+      </div>
+      <div class="nav-group">
+        <span class="nav-label">Sistema</span>
+        <a href="{{ url_for('admin') }}">Temporizador</a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="clock" title="Relógio do sistema (pode ser avançado na área Sistema)">
+    🕒 Hora simulada do sistema: <strong>{{ hora_simulada | dt }}</strong>
+  </div>
+
+  {% with mensagens = get_flashed_messages(with_categories=true) %}
+    {% if mensagens %}
+      <div class="flash-area" role="status" aria-live="polite">
+        {% for categoria, msg in mensagens %}
+          <div class="flash flash-{{ categoria }}">{{ msg }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main id="conteudo" class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <p>MVP acadêmico — Sistema Click &amp; Collect (MegaLoja Online). Escopo UC01–UC13.</p>
+  </footer>
+</body>
+</html>

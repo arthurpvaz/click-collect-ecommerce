@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Balcão — Validar retirada{% endblock %}
+{% block content %}
+  <h1>Balcão — Validar retirada <span class="uc">(UC12)</span></h1>
+  <p class="muted">Atendente: informe o código ou escaneie o QR apresentado pelo cliente.</p>
+
+  <form method="post" action="{{ url_for('balcao') }}" class="balcao-form">
+    <label for="codigo">Código de retirada (ou token do QR)</label>
+    <div class="cep-row">
+      <input type="text" id="codigo" name="codigo" autofocus autocomplete="off"
+             placeholder="Ex.: CC-ABC12345">
+      <button type="submit" class="btn primary">Validar</button>
+    </div>
+  </form>
+
+  {% if erro %}
+    <div class="resultado-balcao falha">
+      <h2>✗ Retirada não liberada</h2>
+      <p>{{ erro }}</p>
+    </div>
+  {% endif %}
+
+  {% if resultado %}
+    <div class="resultado-balcao sucesso">
+      <h2>✓ Retirada liberada</h2>
+      <p>Pedido <strong>{{ resultado.codigo }}</strong> — {{ resultado.cliente_nome }}</p>
+      {% if resultado.autorizado_nome %}
+        <p class="aviso">Retirada autorizada a terceiro:
+          <strong>{{ resultado.autorizado_nome }}</strong>
+          ({{ resultado.autorizado_doc or 'sem documento' }}). Confira a identificação.</p>
+      {% endif %}
+      <table class="tabela">
+        <thead><tr><th>Produto</th><th>Qtd</th><th>Situação</th></tr></thead>
+        <tbody>
+          {% for item in resultado.itens %}
+            <tr><td>{{ item.nome }}</td><td>{{ item.qtd }}</td>
+                <td>{{ STATUS_LABEL[item.status] }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="hint">Código marcado como utilizado — não poderá ser usado novamente.</p>
+    </div>
+  {% endif %}
+{% endblock %}

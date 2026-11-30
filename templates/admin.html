@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Sistema — Temporizador{% endblock %}
+{% block content %}
+  <h1>Temporizador do sistema <span class="uc">(UC13)</span></h1>
+  <p class="muted">Representa o passar do tempo. Avançar o relógio dispara o cancelamento
+     automático de pedidos cujo prazo de retirada expirou (com estorno e notificação).</p>
+
+  <section class="bloco">
+    <h2>Avançar o relógio</h2>
+    <form method="post" action="{{ url_for('avancar_tempo') }}" class="cep-row">
+      <label class="sr-only" for="horas">Horas a avançar</label>
+      <input type="number" id="horas" name="horas" value="48" min="1" max="1000">
+      <button type="submit" class="btn primary">Avançar tempo e verificar expirações</button>
+    </form>
+    <p class="hint">O prazo padrão de retirada é de 48h. Avançar 48h ou mais fará os
+       pedidos não retirados expirarem.</p>
+  </section>
+
+  <section class="bloco">
+    <h2>Pedidos em aberto (sujeitos a expiração)</h2>
+    {% if pedidos %}
+      <table class="tabela">
+        <thead><tr><th>Código</th><th>Loja</th><th>Status</th><th>Prazo</th><th>Ação</th></tr></thead>
+        <tbody>
+          {% for p in pedidos %}
+            <tr>
+              <td>{{ p.codigo }}</td>
+              <td>{{ p.loja_nome }}</td>
+              <td>{{ STATUS_LABEL[p.status] }}</td>
+              <td>{{ p.prazo_retirada | dt }}</td>
+              <td>
+                <form method="post" action="{{ url_for('forcar_expiracao') }}">
+                  <input type="hidden" name="pedido_id" value="{{ p.id }}">
+                  <button type="submit" class="btn danger">Forçar expiração</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">Nenhum pedido em aberto no momento.</p>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Fila de separação{% endblock %}
+{% block content %}
+  <h1>Fila de separação <span class="uc">(UC08)</span></h1>
+  <p class="muted">Interface do funcionário da loja (otimizada para tablet).</p>
+
+  <form class="filtro" method="get" action="{{ url_for('loja_fila') }}">
+    <label for="loja_id">Filtrar por loja:</label>
+    <select id="loja_id" name="loja_id" onchange="this.form.submit()">
+      <option value="">Todas as lojas</option>
+      {% for l in lojas %}
+        <option value="{{ l.id }}" {{ 'selected' if loja_id == l.id }}>{{ l.nome }}</option>
+      {% endfor %}
+    </select>
+    <noscript><button type="submit">Filtrar</button></noscript>
+  </form>
+
+  <div class="fila">
+    {% for p in pedidos %}
+      <a class="fila-card" href="{{ url_for('loja_pedido', pedido_id=p.id) }}">
+        <div class="fila-top">
+          <strong>{{ p.codigo }}</strong>
+          <span class="tag item-{{ 'separado' if p.separados == p.total_itens else 'pendente' }}">
+            {{ p.separados }}/{{ p.total_itens }} separados
+          </span>
+        </div>
+        <p class="muted">{{ p.loja_nome }}</p>
+        <p>Status: {{ STATUS_LABEL[p.status] }}</p>
+        <p class="muted">Prazo: {{ p.prazo_retirada | dt }}</p>
+      </a>
+    {% else %}
+      <p>Nenhum pedido aguardando separação. 🎉</p>
+    {% endfor %}
+  </div>
+{% endblock %}
