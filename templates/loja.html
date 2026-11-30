@@ -58,7 +58,7 @@
               <div class="qtd-stepper" data-max="{{ item.quantidade }}">
                 <button type="button" class="step" data-dir="-1" aria-label="Diminuir">{{ icon('minus', 18) }}</button>
                 <label class="sr-only" for="qtd_{{ item.id }}">Quantidade de {{ item.nome }}</label>
-                <input type="number" id="qtd_{{ item.id }}" name="qtd_{{ item.id }}" min="0" max="{{ item.quantidade }}" value="0" inputmode="numeric">
+                <input type="number" id="qtd_{{ item.id }}" name="qtd_{{ item.id }}" min="0" max="{{ item.quantidade }}" value="0" inputmode="numeric" readonly tabindex="-1" aria-live="polite">
                 <button type="button" class="step" data-dir="1" aria-label="Aumentar">{{ icon('plus', 18) }}</button>
               </div>
             {% else %}

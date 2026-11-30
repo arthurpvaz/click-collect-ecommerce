@@ -57,11 +57,12 @@
     <div class="dept-strip">
       <div class="wrap">
         <a href="{{ url_for('index') }}">{{ icon('menu', 18) }} Todos os produtos</a>
-        <a href="{{ url_for('index', q='Fone') }}">Áudio</a>
-        <a href="{{ url_for('index', q='Teclado') }}">Periféricos</a>
-        <a href="{{ url_for('index', q='Monitor') }}">Monitores</a>
-        <a href="{{ url_for('index', q='SSD') }}">Armazenamento</a>
-        <a href="{{ url_for('index', q='Carregador') }}">Acessórios</a>
+        <a href="{{ url_for('index', cat='Áudio') }}">Áudio</a>
+        <a href="{{ url_for('index', cat='Periféricos') }}">Periféricos</a>
+        <a href="{{ url_for('index', cat='Monitores') }}">Monitores</a>
+        <a href="{{ url_for('index', cat='Armazenamento') }}">Armazenamento</a>
+        <a href="{{ url_for('index', cat='Câmeras') }}">Câmeras</a>
+        <a href="{{ url_for('index', cat='Acessórios') }}">Acessórios</a>
       </div>
     </div>
   </header>

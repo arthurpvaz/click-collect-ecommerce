@@ -172,9 +172,12 @@ def _inject():
 def index():
     cep = request.args.get("cep", "").strip()
     q = request.args.get("q", "").strip()
+    cat = request.args.get("cat", "").strip()
     lojas = svc.listar_lojas(cep or None)
     produtos = svc.catalogo(q or None)
-    return render_template("index.html", lojas=lojas, cep=cep, q=q, produtos=produtos)
+    if cat:
+        produtos = [p for p in produtos if cat_label(p["nome"]) == cat]
+    return render_template("index.html", lojas=lojas, cep=cep, q=q, cat=cat, produtos=produtos)
 
 
 @app.route("/loja/<int:loja_id>")

@@ -184,7 +184,11 @@ input:focus-visible, select:focus-visible { border-color: var(--p500); }
 .qtd-stepper { display: flex; align-items: center; gap: 6px; margin-top: auto; }
 .qtd-stepper .step { width: 40px; height: 40px; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r-sm); cursor: pointer; display: grid; place-items: center; color: var(--p700); }
 .qtd-stepper .step:hover { background: var(--p50); }
-.qtd-stepper input { width: 54px; height: 40px; text-align: center; }
+.qtd-stepper input { width: 54px; height: 40px; text-align: center; font-weight: 600; background: #fff; cursor: default; }
+/* Remove as setinhas nativas do input number (controle só pelos botões − / +) */
+.qtd-stepper input::-webkit-outer-spin-button,
+.qtd-stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.qtd-stepper input { -moz-appearance: textfield; appearance: textfield; }
 
 /* Barra de resumo (loja) */
 .resumo-bar { position: sticky; bottom: 0; margin-top: 24px; background: var(--surface); border-top: 1px solid var(--line); border-radius: var(--r-md) var(--r-md) 0 0; box-shadow: var(--sh-md); padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }

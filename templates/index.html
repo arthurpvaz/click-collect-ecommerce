@@ -3,7 +3,7 @@
 {% block title %}MegaLoja — Compre online e retire na loja{% endblock %}
 {% block content %}
 
-  {% if not q %}
+  {% if not q and not cat %}
   <section class="hero">
     <div class="hero-inner">
       <span class="selo">{{ icon('store', 14) }} CLICK &amp; COLLECT</span>
@@ -24,8 +24,12 @@
 
   <section aria-labelledby="vitrine-h">
     <div class="sec-head">
-      <h2 id="vitrine-h">{% if q %}Resultados para “{{ q }}”{% else %}Produtos em destaque{% endif %}</h2>
-      {% if q %}<a href="{{ url_for('index') }}">Limpar busca</a>{% endif %}
+      <h2 id="vitrine-h">
+        {%- if cat %}{{ cat }}
+        {%- elif q %}Resultados para “{{ q }}”
+        {%- else %}Produtos em destaque{% endif %}
+      </h2>
+      {% if q or cat %}<a href="{{ url_for('index') }}">Limpar filtro</a>{% endif %}
     </div>
 
     <div class="produtos-grid">
@@ -50,7 +54,7 @@
           </div>
         </article>
       {% else %}
-        <p>Nenhum produto encontrado{% if q %} para “{{ q }}”{% endif %}.</p>
+        <p>Nenhum produto encontrado{% if cat %} na categoria “{{ cat }}”{% elif q %} para “{{ q }}”{% endif %}.</p>
       {% endfor %}
     </div>
   </section>
