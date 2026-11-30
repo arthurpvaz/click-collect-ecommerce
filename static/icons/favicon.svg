@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="14" fill="#1F4E79"/>
+  <!-- alça da sacola -->
+  <path d="M23 25 V21 a9 9 0 0 1 18 0 V25" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  <!-- corpo da sacola -->
+  <path d="M15 25 H49 L51.5 49 a4 4 0 0 1 -4 4.4 H16.5 a4 4 0 0 1 -4 -4.4 Z" fill="#FFFFFF"/>
+  <!-- check de pedido pronto -->
+  <path d="M23.5 38.5 L29.5 44.5 L41 32" fill="none" stroke="#1F4E79" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

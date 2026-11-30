@@ -1,41 +1,83 @@
 {% extends "base.html" %}
-{% block title %}{{ loja.nome }} — Estoque{% endblock %}
+{% block title %}{{ loja.nome }} — Produtos{% endblock %}
 {% block content %}
-  <p><a href="{{ url_for('index') }}">&larr; Trocar de loja</a></p>
-  <h1>{{ loja.nome }}</h1>
-  <p class="muted">CEP {{ loja.cep }} · {{ loja.endereco }}</p>
+  <nav class="breadcrumb" aria-label="Você está em">
+    <a href="{{ url_for('index') }}">Início</a> ›
+    <a href="{{ url_for('index') }}#lojas">Lojas</a> ›
+    <span>{{ loja.nome }}</span>
+  </nav>
 
-  <h2>Produtos e disponibilidade <span class="uc">(UC03 — estoque em tempo real)</span></h2>
-  <form method="post" action="{{ url_for('checkout') }}">
+  <div class="loja-header">
+    <h1>🏬 {{ loja.nome }}</h1>
+    <p class="muted">CEP {{ loja.cep }} · {{ loja.endereco }}</p>
+    <p class="hint">Disponibilidade em tempo real desta unidade <span class="uc">(UC03)</span>.
+       Monte seu carrinho e retire aqui.</p>
+  </div>
+
+  <form method="post" action="{{ url_for('checkout') }}" id="form-compra">
     <input type="hidden" name="loja_id" value="{{ loja.id }}">
-    <table class="tabela">
-      <thead>
-        <tr><th>Produto</th><th>Preço</th><th>Disponível</th><th>Quantidade</th></tr>
-      </thead>
-      <tbody>
-        {% for item in itens %}
-          <tr class="{{ 'indisponivel' if item.quantidade == 0 }}">
-            <td>{{ item.nome }}</td>
-            <td>{{ item.preco | brl }}</td>
-            <td>
-              {% if item.quantidade > 0 %}
-                <span class="tag ok">{{ item.quantidade }} em estoque</span>
-              {% else %}
-                <span class="tag off">Indisponível</span>
-              {% endif %}
-            </td>
-            <td>
-              <label class="sr-only" for="qtd_{{ item.id }}">Quantidade de {{ item.nome }}</label>
-              <input type="number" id="qtd_{{ item.id }}" name="qtd_{{ item.id }}"
-                     min="0" max="{{ item.quantidade }}" value="0"
-                     {{ 'disabled' if item.quantidade == 0 }}>
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    <div class="acoes">
-      <button type="submit" class="btn primary">Ir para o checkout &rarr;</button>
+
+    <div class="produtos-grid">
+      {% for item in itens %}
+        <article class="produto-card {{ 'esgotado' if item.quantidade == 0 }}"
+                 data-preco="{{ item.preco }}">
+          <div class="produto-thumb"><span>{{ item.nome | emoji }}</span></div>
+          <div class="produto-body">
+            <h3 class="produto-nome">{{ item.nome }}</h3>
+            <p class="preco">{{ item.preco | brl }}</p>
+            <p class="parcela">em até <strong>10x de {{ item.preco | parcela }}</strong> sem juros</p>
+            {% if item.quantidade > 0 %}
+              <p class="disp ok">✓ {{ item.quantidade }} em estoque</p>
+              <div class="qtd-stepper" data-max="{{ item.quantidade }}">
+                <button type="button" class="step" data-dir="-1" aria-label="Diminuir">−</button>
+                <label class="sr-only" for="qtd_{{ item.id }}">Quantidade de {{ item.nome }}</label>
+                <input type="number" id="qtd_{{ item.id }}" name="qtd_{{ item.id }}"
+                       min="0" max="{{ item.quantidade }}" value="0" inputmode="numeric">
+                <button type="button" class="step" data-dir="1" aria-label="Aumentar">+</button>
+              </div>
+            {% else %}
+              <p class="disp off">Produto esgotado</p>
+              <button type="button" class="btn bloco-btn" disabled>Indisponível</button>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+
+    <div class="resumo-bar">
+      <div>
+        <span class="muted">Subtotal do carrinho</span>
+        <strong id="subtotal">R$ 0,00</strong>
+      </div>
+      <button type="submit" class="btn accent grande">Ir para o checkout →</button>
     </div>
   </form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Steppers de quantidade + subtotal ao vivo (aprimoramento progressivo).
+  const brl = v => "R$ " + v.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  function atualizaSubtotal() {
+    let total = 0;
+    document.querySelectorAll(".produto-card").forEach(card => {
+      const inp = card.querySelector('input[type="number"]');
+      const preco = parseFloat(card.dataset.preco || "0");
+      if (inp) total += preco * (parseInt(inp.value) || 0);
+    });
+    const el = document.getElementById("subtotal");
+    if (el) el.textContent = brl(total);
+  }
+  document.querySelectorAll(".qtd-stepper").forEach(st => {
+    const inp = st.querySelector('input[type="number"]');
+    const max = parseInt(st.dataset.max || "99");
+    st.querySelectorAll(".step").forEach(b => b.addEventListener("click", () => {
+      let v = (parseInt(inp.value) || 0) + parseInt(b.dataset.dir);
+      inp.value = Math.max(0, Math.min(max, v));
+      atualizaSubtotal();
+    }));
+    inp.addEventListener("input", atualizaSubtotal);
+  });
+  atualizaSubtotal();
+</script>
 {% endblock %}

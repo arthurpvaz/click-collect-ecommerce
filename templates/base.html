@@ -3,40 +3,75 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Click &amp; Collect — MegaLoja Online{% endblock %}</title>
+  <title>{% block title %}MegaLoja — Compre online e retire na loja{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='icons/favicon.ico') }}" sizes="any">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icons/favicon.svg') }}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='icons/favicon-32.png') }}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='icons/favicon-16.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='icons/site.webmanifest') }}">
+  <meta name="theme-color" content="#0a3d91">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
-  <header class="topbar">
-    <div class="brand">
-      <a href="{{ url_for('index') }}">🛍️ MegaLoja <span>Click &amp; Collect</span></a>
-    </div>
-    <nav class="nav" aria-label="Áreas do sistema">
-      <div class="nav-group">
-        <span class="nav-label">Cliente</span>
-        <a href="{{ url_for('index') }}">Comprar</a>
-        <a href="{{ url_for('notificacoes') }}">Notificações</a>
-      </div>
-      <div class="nav-group">
-        <span class="nav-label">Loja / Tablet</span>
-        <a href="{{ url_for('loja_fila') }}">Fila de separação</a>
-        <a href="{{ url_for('balcao') }}">Balcão</a>
-      </div>
-      <div class="nav-group">
-        <span class="nav-label">Sistema</span>
-        <a href="{{ url_for('admin') }}">Temporizador</a>
-      </div>
-    </nav>
-  </header>
 
-  <div class="clock" title="Relógio do sistema (pode ser avançado na área Sistema)">
-    🕒 Hora simulada do sistema: <strong>{{ hora_simulada | dt }}</strong>
+  <!-- Barra utilitária (topo): benefício + acesso ao painel da loja -->
+  <div class="utility-bar">
+    <div class="wrap">
+      <span class="util-left">🚚 Retirada grátis na loja • 💳 em até 10x sem juros</span>
+      <span class="util-right">
+        <span class="relogio" title="Relógio do sistema (área Temporizador)">🕒 {{ hora_simulada | dt }}</span>
+        <span class="painel">
+          Painel da loja:
+          <a href="{{ url_for('loja_fila') }}">Separação</a>
+          <a href="{{ url_for('balcao') }}">Balcão</a>
+          <a href="{{ url_for('admin') }}">Temporizador</a>
+        </span>
+      </span>
+    </div>
   </div>
+
+  <!-- Header principal: logo + busca + ações -->
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="{{ url_for('index') }}">
+        <span class="logo-mark">M</span>
+        <span class="logo-text">Mega<strong>Loja</strong></span>
+      </a>
+
+      <form class="busca" method="get" action="{{ url_for('index') }}" role="search">
+        <input type="search" name="q" value="{{ q if q is defined else '' }}"
+               placeholder="Busque por produtos, marcas e mais…" aria-label="Buscar produtos">
+        <button type="submit" aria-label="Buscar">🔍</button>
+      </form>
+
+      <nav class="acoes-header" aria-label="Ações da conta">
+        <a href="{{ url_for('notificacoes') }}" class="acao">
+          <span class="acao-ico">🔔</span><span class="acao-txt">Notificações</span>
+        </a>
+        <a href="{{ url_for('index') }}" class="acao">
+          <span class="acao-ico">👤</span><span class="acao-txt">Minha conta</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Faixa de departamentos -->
+    <div class="dept-strip">
+      <div class="wrap">
+        <a href="{{ url_for('index') }}">☰ Todos os produtos</a>
+        <a href="{{ url_for('index', q='Fone') }}">Áudio</a>
+        <a href="{{ url_for('index', q='Teclado') }}">Periféricos</a>
+        <a href="{{ url_for('index', q='Monitor') }}">Monitores</a>
+        <a href="{{ url_for('index', q='SSD') }}">Armazenamento</a>
+        <a href="{{ url_for('index', q='Carregador') }}">Acessórios</a>
+      </div>
+    </div>
+  </header>
 
   {% with mensagens = get_flashed_messages(with_categories=true) %}
     {% if mensagens %}
-      <div class="flash-area" role="status" aria-live="polite">
+      <div class="wrap flash-area" role="status" aria-live="polite">
         {% for categoria, msg in mensagens %}
           <div class="flash flash-{{ categoria }}">{{ msg }}</div>
         {% endfor %}
@@ -44,12 +79,41 @@
     {% endif %}
   {% endwith %}
 
-  <main id="conteudo" class="container">
+  <main id="conteudo" class="wrap pagina">
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="footer">
-    <p>MVP acadêmico — Sistema Click &amp; Collect (MegaLoja Online). Escopo UC01–UC13.</p>
+  <footer class="site-footer">
+    <div class="wrap footer-cols">
+      <div>
+        <h4>Institucional</h4>
+        <a href="{{ url_for('index') }}">Sobre a MegaLoja</a>
+        <a href="{{ url_for('index') }}">Lojas físicas</a>
+        <a href="{{ url_for('index') }}">Trabalhe conosco</a>
+      </div>
+      <div>
+        <h4>Atendimento</h4>
+        <a href="{{ url_for('notificacoes') }}">Minhas notificações</a>
+        <a href="{{ url_for('index') }}">Central de ajuda</a>
+        <a href="{{ url_for('index') }}">Trocas e devoluções</a>
+      </div>
+      <div>
+        <h4>Click &amp; Collect</h4>
+        <a href="{{ url_for('index') }}">Como funciona</a>
+        <a href="{{ url_for('loja_fila') }}">Painel de separação</a>
+        <a href="{{ url_for('balcao') }}">Balcão de retirada</a>
+      </div>
+      <div>
+        <h4>Formas de pagamento</h4>
+        <div class="pay-icons">💳 💠 🏦 📱</div>
+        <p class="muted">Pix, cartão e boleto</p>
+      </div>
+    </div>
+    <div class="footer-base">
+      <p>MVP acadêmico — Sistema Click &amp; Collect (MegaLoja Online). Escopo UC01–UC13.</p>
+    </div>
   </footer>
+
+  {% block scripts %}{% endblock %}
 </body>
 </html>

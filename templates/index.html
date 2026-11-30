@@ -1,31 +1,82 @@
 {% extends "base.html" %}
-{% block title %}Comprar — Click &amp; Collect{% endblock %}
+{% block title %}MegaLoja — Compre online e retire na loja{% endblock %}
 {% block content %}
-  <section class="hero">
-    <h1>Compre online e retire na loja</h1>
-    <p>Escolha a unidade mais próxima pelo seu CEP, confira a disponibilidade em tempo real
-       e retire seu pedido com um código único.</p>
-    <form class="cep-form" method="get" action="{{ url_for('index') }}" role="search">
-      <label for="cep">Buscar loja por CEP <span class="uc">(UC02)</span></label>
-      <div class="cep-row">
-        <input type="text" id="cep" name="cep" value="{{ cep }}"
-               placeholder="Ex.: 01000-000" inputmode="numeric" autocomplete="postal-code">
-        <button type="submit">Buscar lojas</button>
-      </div>
-      {% if cep %}<p class="hint">Mostrando lojas próximas de <strong>{{ cep }}</strong>.
-        <a href="{{ url_for('index') }}">Ver todas</a>.</p>{% endif %}
-    </form>
+
+  {% if not q %}
+  <section class="hero-banner">
+    <div class="hero-txt">
+      <span class="selo">CLICK &amp; COLLECT</span>
+      <h1>Compre online e retire<br>na loja em minutos</h1>
+      <p>Sem frete, sem espera. Veja a disponibilidade em tempo real na loja mais perto de você.</p>
+      <a class="btn accent grande" href="#lojas">Escolher loja e comprar</a>
+    </div>
+    <div class="hero-art" aria-hidden="true">🛍️</div>
   </section>
 
-  <section aria-labelledby="lojas-h">
-    <h2 id="lojas-h">Escolha a loja para retirada <span class="uc">(UC01)</span></h2>
-    <div class="cards">
+  <section class="beneficios" aria-label="Benefícios">
+    <div class="benef"><span>🏬</span><div><strong>Retire na loja</strong><small>Pronto em poucas horas</small></div></div>
+    <div class="benef"><span>🚫🚚</span><div><strong>Zero frete</strong><small>Economize na entrega</small></div></div>
+    <div class="benef"><span>🔒</span><div><strong>Código seguro</strong><small>Retirada com QR Code</small></div></div>
+    <div class="benef"><span>💳</span><div><strong>Até 10x</strong><small>Sem juros no cartão</small></div></div>
+  </section>
+  {% endif %}
+
+  <section aria-labelledby="vitrine-h">
+    <div class="sec-head">
+      <h2 id="vitrine-h">{% if q %}Resultados para “{{ q }}”{% else %}Produtos em destaque{% endif %}</h2>
+      {% if q %}<a href="{{ url_for('index') }}">Limpar busca</a>{% endif %}
+    </div>
+
+    <div class="produtos-grid">
+      {% for p in produtos %}
+        <article class="produto-card">
+          <a class="produto-thumb" href="#lojas" aria-label="{{ p.nome }}">
+            <span>{{ p.nome | emoji }}</span>
+          </a>
+          <div class="produto-body">
+            <h3 class="produto-nome">{{ p.nome }}</h3>
+            <p class="preco">{{ p.preco | brl }}</p>
+            <p class="parcela">em até <strong>10x de {{ p.preco | parcela }}</strong> sem juros</p>
+            {% if p.lojas_disp > 0 %}
+              <p class="disp ok">✓ Disponível em {{ p.lojas_disp }} loja(s)</p>
+            {% else %}
+              <p class="disp off">Indisponível no momento</p>
+            {% endif %}
+            <a class="btn accent bloco-btn" href="#lojas">Comprar e retirar</a>
+          </div>
+        </article>
+      {% else %}
+        <p>Nenhum produto encontrado{% if q %} para “{{ q }}”{% endif %}.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section id="lojas" aria-labelledby="lojas-h" class="sec-lojas">
+    <div class="sec-head">
+      <h2 id="lojas-h">Escolha a loja para retirada <span class="uc">(UC01)</span></h2>
+    </div>
+
+    <form class="cep-form" method="get" action="{{ url_for('index') }}#lojas" role="search">
+      <label for="cep">Encontre a loja mais próxima pelo CEP <span class="uc">(UC02)</span></label>
+      <div class="cep-row">
+        <input type="text" id="cep" name="cep" value="{{ cep }}"
+               placeholder="00000-000" inputmode="numeric" autocomplete="postal-code">
+        <button type="submit" class="btn primary">Buscar lojas</button>
+      </div>
+      {% if cep %}<p class="hint">Mostrando lojas próximas de <strong>{{ cep }}</strong>.
+        <a href="{{ url_for('index') }}#lojas">Ver todas</a>.</p>{% endif %}
+    </form>
+
+    <div class="lojas-grid">
       {% for loja in lojas %}
-        <article class="card">
-          <h3>{{ loja.nome }}</h3>
-          <p class="muted">CEP {{ loja.cep }}</p>
-          <p>{{ loja.endereco }}</p>
-          <a class="btn" href="{{ url_for('loja', loja_id=loja.id) }}">Ver produtos e estoque</a>
+        <article class="loja-card">
+          <div class="loja-ico">🏬</div>
+          <div class="loja-info">
+            <h3>{{ loja.nome }}</h3>
+            <p class="muted">CEP {{ loja.cep }}</p>
+            <p>{{ loja.endereco }}</p>
+          </div>
+          <a class="btn primary" href="{{ url_for('loja', loja_id=loja.id) }}">Ver produtos desta loja</a>
         </article>
       {% else %}
         <p>Nenhuma loja encontrada para esse CEP.</p>

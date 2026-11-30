@@ -500,3 +500,23 @@ def produtos_disponiveis(loja_id):
             (loja_id,),
         )
         return cur.fetchall()
+
+
+def catalogo(q=None):
+    """Catálogo geral de produtos para a vitrine (home), com nº de lojas com estoque.
+
+    Opcionalmente filtra por termo de busca no nome (UC de vitrine; apoia UC01–UC03).
+    """
+    with get_conn() as conn, conn.cursor() as cur:
+        sql = (
+            "SELECT p.id, p.sku, p.nome, p.preco, "
+            "count(*) FILTER (WHERE e.quantidade > 0) AS lojas_disp "
+            "FROM produtos p LEFT JOIN estoque e ON e.produto_id = p.id "
+        )
+        params = []
+        if q:
+            sql += "WHERE p.nome ILIKE %s "
+            params.append(f"%{q}%")
+        sql += "GROUP BY p.id, p.sku, p.nome, p.preco ORDER BY p.nome"
+        cur.execute(sql, params)
+        return cur.fetchall()

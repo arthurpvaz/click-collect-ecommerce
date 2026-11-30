@@ -1,80 +1,110 @@
 {% extends "base.html" %}
-{% block title %}Pedido {{ pedido.codigo }}{% endblock %}
+{% block title %}Pedido {{ pedido.codigo }} — MegaLoja{% endblock %}
 {% block content %}
-  <h1>Pedido {{ pedido.codigo }}</h1>
-  <p class="muted">Retirada na {{ pedido.loja.nome }} — {{ pedido.loja.endereco }}</p>
+  {% set ordem = ['recebido', 'em_separacao', 'pronto', 'retirado'] %}
+  {% set atual = ordem.index(pedido.status) if pedido.status in ordem else -1 %}
 
-  <div class="pedido-grid">
-    <section class="bloco">
-      <h2>Status <span class="uc">(UC07)</span></h2>
-      <p class="status status-{{ pedido.status }}">{{ STATUS_LABEL[pedido.status] }}</p>
-      <p><strong>Prazo de retirada:</strong> {{ pedido.prazo_retirada | dt }}</p>
-      {% if pedido.autorizado_nome %}
-        <p><strong>Retirada autorizada a:</strong> {{ pedido.autorizado_nome }}
-           ({{ pedido.autorizado_doc or 'sem documento' }})</p>
-      {% endif %}
-      <p><strong>Total:</strong> {{ pedido.total | brl }}</p>
-    </section>
-
-    <section class="bloco codigo-box">
-      <h2>Código de retirada <span class="uc">(UC05)</span></h2>
-      <div class="qr">{{ qr | safe }}</div>
-      <p class="codigo">{{ pedido.codigo }}</p>
-      <p class="hint">Apresente este código (ou o QR) no balcão. Uso único.</p>
-    </section>
-  </div>
-
-  <section class="bloco">
-    <h2>Itens</h2>
-    <table class="tabela">
-      <thead><tr><th>Produto</th><th>Qtd</th><th>Preço</th><th>Situação</th></tr></thead>
-      <tbody>
-        {% for item in pedido.itens %}
-          <tr>
-            <td>{{ item.nome }}</td>
-            <td>{{ item.qtd }}</td>
-            <td>{{ item.preco | brl }}</td>
-            <td><span class="tag item-{{ item.status }}">{{ STATUS_LABEL[item.status] }}</span></td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </section>
-
-  {% set em_falta = pedido.itens | selectattr('status', 'equalto', 'em_falta') | list %}
-  {% if em_falta and pedido.status not in ('cancelado', 'retirado') %}
-    <section class="bloco alerta">
-      <h2>⚠️ Itens em falta — ação necessária <span class="uc">(UC09)</span></h2>
-      <p>Um ou mais itens não foram encontrados na separação. Escolha o que fazer:</p>
-      {% for item in em_falta %}
-        <form class="falta-form" method="post"
-              action="{{ url_for('decidir_falta', codigo=pedido.codigo, item_id=item.id) }}">
-          <p><strong>{{ item.nome }}</strong> (qtd {{ item.qtd }})</p>
-          <div class="campo">
-            <label for="sub_{{ item.id }}">Substituir por (opcional):</label>
-            <select id="sub_{{ item.id }}" name="substituto_id">
-              <option value="">— selecione um produto disponível —</option>
-              {% for s in substitutos %}
-                <option value="{{ s.id }}">{{ s.nome }} — {{ s.preco | brl }} ({{ s.quantidade }} em estoque)</option>
-              {% endfor %}
-            </select>
-          </div>
-          <div class="acoes">
-            <button class="btn" type="submit" name="acao" value="substituir">Substituir</button>
-            <button class="btn" type="submit" name="acao" value="remover">Remover item</button>
-            <button class="btn danger" type="submit" name="acao" value="cancelar">Cancelar pedido</button>
-          </div>
-        </form>
-      {% endfor %}
-    </section>
+  {% if pedido.status == 'cancelado' %}
+    <div class="pedido-topo cancelado">
+      <span class="pt-ico">✕</span>
+      <div><h1>Pedido cancelado</h1><p>Pedido <strong>{{ pedido.codigo }}</strong> · o valor será estornado.</p></div>
+    </div>
+  {% elif pedido.status == 'retirado' %}
+    <div class="pedido-topo ok">
+      <span class="pt-ico">🎉</span>
+      <div><h1>Pedido retirado!</h1><p>Obrigado por comprar na MegaLoja — pedido {{ pedido.codigo }}.</p></div>
+    </div>
+  {% else %}
+    <div class="pedido-topo ok">
+      <span class="pt-ico">✓</span>
+      <div><h1>Pedido confirmado!</h1><p>Pedido <strong>{{ pedido.codigo }}</strong> · retirada na {{ pedido.loja.nome }}.</p></div>
+    </div>
   {% endif %}
 
-  <section class="bloco">
-    <h2>Histórico do pedido <span class="uc">(UC07 / Rastreabilidade)</span></h2>
-    <ul class="timeline">
-      {% for ev in pedido.eventos %}
-        <li><span class="quando">{{ ev.criado_em | dt }}</span> — {{ ev.descricao }}</li>
-      {% endfor %}
-    </ul>
-  </section>
+  {% if atual >= 0 %}
+  <ol class="stepper" aria-label="Status do pedido">
+    {% set rotulos = ['Recebido', 'Em separação', 'Pronto', 'Retirado'] %}
+    {% for r in rotulos %}
+      <li class="{{ 'done' if loop.index0 < atual }}{{ 'active' if loop.index0 == atual }}">
+        <span class="dot">{{ loop.index }}</span><span class="rot">{{ r }}</span>
+      </li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+
+  <div class="pedido-grid">
+    <div class="pedido-col">
+      <section class="bloco">
+        <h2>Detalhes <span class="uc">(UC07)</span></h2>
+        <p><strong>Status:</strong> <span class="status status-{{ pedido.status }}">{{ STATUS_LABEL[pedido.status] }}</span></p>
+        <p><strong>Retirada:</strong> {{ pedido.loja.nome }} — {{ pedido.loja.endereco }}</p>
+        <p><strong>Prazo de retirada:</strong> {{ pedido.prazo_retirada | dt }}</p>
+        {% if pedido.autorizado_nome %}
+          <p><strong>Autorizado a retirar:</strong> {{ pedido.autorizado_nome }}
+             ({{ pedido.autorizado_doc or 'sem documento' }})</p>
+        {% endif %}
+      </section>
+
+      <section class="bloco">
+        <h2>Itens do pedido</h2>
+        <ul class="itens-lista">
+          {% for item in pedido.itens %}
+            <li>
+              <span class="il-emoji">{{ item.nome | emoji }}</span>
+              <span class="il-nome">{{ item.nome }}<small>Qtd: {{ item.qtd }}</small></span>
+              <span class="tag item-{{ item.status }}">{{ STATUS_LABEL[item.status] }}</span>
+              <span class="il-preco">{{ item.preco | brl }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+        <div class="resumo-total"><span>Total</span><strong>{{ pedido.total | brl }}</strong></div>
+      </section>
+
+      {% set em_falta = pedido.itens | selectattr('status', 'equalto', 'em_falta') | list %}
+      {% if em_falta and pedido.status not in ('cancelado', 'retirado') %}
+        <section class="bloco alerta">
+          <h2>⚠️ Itens em falta — ação necessária <span class="uc">(UC09)</span></h2>
+          <p>Não encontramos um ou mais itens na separação. Escolha o que fazer:</p>
+          {% for item in em_falta %}
+            <form class="falta-form" method="post"
+                  action="{{ url_for('decidir_falta', codigo=pedido.codigo, item_id=item.id) }}">
+              <p><strong>{{ item.nome | emoji }} {{ item.nome }}</strong> (qtd {{ item.qtd }})</p>
+              <div class="campo">
+                <label for="sub_{{ item.id }}">Substituir por (opcional):</label>
+                <select id="sub_{{ item.id }}" name="substituto_id">
+                  <option value="">— produto disponível —</option>
+                  {% for s in substitutos %}
+                    <option value="{{ s.id }}">{{ s.nome }} — {{ s.preco | brl }} ({{ s.quantidade }} un.)</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="acoes">
+                <button class="btn primary" type="submit" name="acao" value="substituir">Substituir</button>
+                <button class="btn" type="submit" name="acao" value="remover">Remover item</button>
+                <button class="btn danger" type="submit" name="acao" value="cancelar">Cancelar pedido</button>
+              </div>
+            </form>
+          {% endfor %}
+        </section>
+      {% endif %}
+
+      <section class="bloco">
+        <h2>Histórico <span class="uc">(UC07 / Rastreabilidade)</span></h2>
+        <ul class="timeline">
+          {% for ev in pedido.eventos %}
+            <li><span class="quando">{{ ev.criado_em | dt }}</span> {{ ev.descricao }}</li>
+          {% endfor %}
+        </ul>
+      </section>
+    </div>
+
+    <aside class="pedido-col">
+      <section class="bloco codigo-box">
+        <h2>Código de retirada <span class="uc">(UC05)</span></h2>
+        <div class="qr">{{ qr | safe }}</div>
+        <p class="codigo">{{ pedido.codigo }}</p>
+        <p class="hint">Apresente este QR Code ou o número no balcão.<br>Válido para <strong>uso único</strong>.</p>
+      </section>
+    </aside>
+  </div>
 {% endblock %}

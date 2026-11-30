@@ -25,8 +25,8 @@ app.secret_key = os.environ.get("SECRET_KEY", "dev-click-collect-mvp")
 
 @app.before_request
 def _ensure_db():
-    if request.path == "/health":
-        return  # diagnóstico não deve depender do init
+    if request.path in ("/health", "/favicon.ico"):
+        return  # não dependem do init do banco
     db.init_once()
 
 
@@ -46,6 +46,32 @@ def dt(valor):
     if not isinstance(valor, datetime):
         return valor
     return valor.astimezone(svc.FUSO).strftime("%d/%m/%Y %H:%M")
+
+
+# Miniatura por categoria do produto (evita depender de hospedar imagens).
+_EMOJIS = [
+    ("fone", "🎧"), ("teclado", "⌨️"), ("mouse", "🖱️"), ("monitor", "🖥️"),
+    ("hdmi", "🔌"), ("cabo", "🔌"), ("webcam", "📷"), ("câmera", "📷"),
+    ("ssd", "💾"), ("hd", "💾"), ("carregador", "🔋"), ("bateria", "🔋"),
+]
+
+
+@app.template_filter("emoji")
+def emoji(nome):
+    n = (nome or "").lower()
+    for chave, icone in _EMOJIS:
+        if chave in n:
+            return icone
+    return "📦"
+
+
+@app.template_filter("parcela")
+def parcela(valor):
+    """Valor de 1 de 10 parcelas sem juros (apenas apresentação, estilo e-commerce)."""
+    try:
+        return brl(float(valor) / 10)
+    except (TypeError, ValueError):
+        return brl(0)
 
 
 STATUS_LABEL = {
@@ -72,8 +98,10 @@ def _inject():
 @app.route("/")
 def index():
     cep = request.args.get("cep", "").strip()
+    q = request.args.get("q", "").strip()
     lojas = svc.listar_lojas(cep or None)
-    return render_template("index.html", lojas=lojas, cep=cep)
+    produtos = svc.catalogo(q or None)
+    return render_template("index.html", lojas=lojas, cep=cep, q=q, produtos=produtos)
 
 
 @app.route("/loja/<int:loja_id>")
@@ -250,6 +278,11 @@ def forcar_expiracao():  # UC13
     cancelados = svc.forcar_expiracao(pedido_id)
     flash(f"Expiração forçada. Pedidos cancelados: {cancelados}.", "ok")
     return redirect(url_for("admin"))
+
+
+@app.route("/favicon.ico")
+def favicon():
+    return redirect(url_for("static", filename="icons/favicon.ico"))
 
 
 @app.route("/health")

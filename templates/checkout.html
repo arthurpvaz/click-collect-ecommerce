@@ -1,68 +1,86 @@
 {% extends "base.html" %}
-{% block title %}Checkout — Click &amp; Collect{% endblock %}
+{% block title %}Checkout — MegaLoja{% endblock %}
 {% block content %}
-  <h1>Finalizar pedido <span class="uc">(UC04)</span></h1>
-  <p class="muted">Retirada na <strong>{{ loja.nome }}</strong> — {{ loja.endereco }}</p>
+  <nav class="breadcrumb" aria-label="Você está em">
+    <a href="{{ url_for('index') }}">Início</a> ›
+    <a href="{{ url_for('loja', loja_id=loja.id) }}">{{ loja.nome }}</a> ›
+    <span>Checkout</span>
+  </nav>
 
-  <form method="post" action="{{ url_for('criar_pedido') }}">
+  <h1 class="page-title">Finalizar compra <span class="uc">(UC04)</span></h1>
+
+  <form method="post" action="{{ url_for('criar_pedido') }}" class="checkout-grid">
     <input type="hidden" name="loja_id" value="{{ loja.id }}">
 
-    <section class="bloco">
-      <h2>Resumo</h2>
-      <table class="tabela">
-        <thead><tr><th>Produto</th><th>Qtd</th><th>Preço</th><th>Subtotal</th></tr></thead>
-        <tbody>
-          {% for item in itens %}
-            <tr>
-              <td>{{ item.nome }}</td>
-              <td>{{ item.qtd }}</td>
-              <td>{{ item.preco | brl }}</td>
-              <td>{{ (item.preco * item.qtd) | brl }}
-                <input type="hidden" name="qtd_{{ item.id }}" value="{{ item.qtd }}"></td>
-            </tr>
-          {% endfor %}
-        </tbody>
-        <tfoot><tr><th colspan="3">Total</th><th>{{ total | brl }}</th></tr></tfoot>
-      </table>
-    </section>
+    <div class="checkout-main">
+      <section class="bloco">
+        <h2><span class="passo">1</span> Retirada na loja</h2>
+        <div class="retirada-box">
+          <span class="loja-ico">🏬</span>
+          <div>
+            <strong>{{ loja.nome }}</strong>
+            <p class="muted">{{ loja.endereco }} · CEP {{ loja.cep }}</p>
+          </div>
+        </div>
+      </section>
 
-    <section class="bloco">
-      <h2>Seus dados</h2>
-      <div class="campo">
-        <label for="cliente_nome">Nome completo</label>
-        <input type="text" id="cliente_nome" name="cliente_nome" required autocomplete="name">
-      </div>
-      <div class="campo">
-        <label for="cliente_email">E-mail (para notificações)</label>
-        <input type="email" id="cliente_email" name="cliente_email" required autocomplete="email">
-      </div>
-    </section>
+      <section class="bloco">
+        <h2><span class="passo">2</span> Seus dados</h2>
+        <div class="campo">
+          <label for="cliente_nome">Nome completo</label>
+          <input type="text" id="cliente_nome" name="cliente_nome" required autocomplete="name">
+        </div>
+        <div class="campo">
+          <label for="cliente_email">E-mail (para avisos do pedido)</label>
+          <input type="email" id="cliente_email" name="cliente_email" required autocomplete="email">
+        </div>
+      </section>
 
-    <section class="bloco">
-      <h2>Autorizar outra pessoa a retirar <span class="uc">(UC06 — opcional)</span></h2>
-      <p class="hint">Se preenchido, essa pessoa poderá apresentar o código no balcão.</p>
-      <div class="campo">
-        <label for="autorizado_nome">Nome do terceiro autorizado</label>
-        <input type="text" id="autorizado_nome" name="autorizado_nome" autocomplete="off">
-      </div>
-      <div class="campo">
-        <label for="autorizado_doc">Documento do terceiro</label>
-        <input type="text" id="autorizado_doc" name="autorizado_doc" autocomplete="off">
-      </div>
-    </section>
+      <section class="bloco">
+        <h2><span class="passo">3</span> Quem vai retirar <span class="uc">(UC06 — opcional)</span></h2>
+        <p class="hint">Vai autorizar outra pessoa? Ela apresentará o código no balcão.</p>
+        <div class="campo">
+          <label for="autorizado_nome">Nome do terceiro autorizado</label>
+          <input type="text" id="autorizado_nome" name="autorizado_nome" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label for="autorizado_doc">Documento do terceiro</label>
+          <input type="text" id="autorizado_doc" name="autorizado_doc" autocomplete="off">
+        </div>
+      </section>
 
-    <section class="bloco">
-      <h2>Pagamento <span class="uc">(simulado)</span></h2>
-      <fieldset class="radios">
-        <legend class="sr-only">Resultado do pagamento</legend>
-        <label><input type="radio" name="pagamento" value="aprovar" checked> Aprovar pagamento</label>
-        <label><input type="radio" name="pagamento" value="recusar"> Recusar (testar falha)</label>
-      </fieldset>
-    </section>
-
-    <div class="acoes">
-      <a class="btn" href="{{ url_for('loja', loja_id=loja.id) }}">&larr; Voltar</a>
-      <button type="submit" class="btn primary">Confirmar e pagar</button>
+      <section class="bloco">
+        <h2><span class="passo">4</span> Pagamento <span class="uc">(simulado)</span></h2>
+        <fieldset class="pagamento-opcoes">
+          <legend class="sr-only">Resultado do pagamento</legend>
+          <label class="opt-pay"><input type="radio" name="pagamento" value="aprovar" checked>
+            <span>💳 Aprovar pagamento</span></label>
+          <label class="opt-pay"><input type="radio" name="pagamento" value="recusar">
+            <span>⚠️ Simular recusa</span></label>
+        </fieldset>
+      </section>
     </div>
+
+    <aside class="checkout-resumo">
+      <div class="bloco resumo-card">
+        <h2>Resumo do pedido</h2>
+        <ul class="resumo-itens">
+          {% for item in itens %}
+            <li>
+              <span class="ri-emoji">{{ item.nome | emoji }}</span>
+              <span class="ri-nome">{{ item.nome }}<small>Qtd: {{ item.qtd }}</small></span>
+              <span class="ri-preco">{{ (item.preco * item.qtd) | brl }}</span>
+              <input type="hidden" name="qtd_{{ item.id }}" value="{{ item.qtd }}">
+            </li>
+          {% endfor %}
+        </ul>
+        <div class="resumo-total">
+          <span>Total</span><strong>{{ total | brl }}</strong>
+        </div>
+        <p class="parcela center">em até <strong>10x de {{ total | parcela }}</strong> sem juros</p>
+        <button type="submit" class="btn accent grande full">Confirmar e pagar</button>
+        <a class="voltar" href="{{ url_for('loja', loja_id=loja.id) }}">← Continuar comprando</a>
+      </div>
+    </aside>
   </form>
 {% endblock %}

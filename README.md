@@ -68,6 +68,7 @@ api/index.py    Entrypoint do Vercel
 vercel.json     Configuração de deploy
 templates/      Telas (cliente, loja/tablet, balcão, notificações, temporizador)
 static/style.css Estilo responsivo (acessível, alvos grandes p/ tablet)
+static/icons/   Favicon e ícones do app (favicon.ico/.svg, PNGs, apple-touch, PWA 192/512, webmanifest)
 ```
 
 ## Mapeamento dos requisitos não funcionais (RNF)
