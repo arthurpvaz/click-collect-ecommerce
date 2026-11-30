@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Pedido {{ pedido.codigo }} — MegaLoja{% endblock %}
 {% block content %}
   {% set ordem = ['recebido', 'em_separacao', 'pronto', 'retirado'] %}
@@ -6,17 +7,17 @@
 
   {% if pedido.status == 'cancelado' %}
     <div class="pedido-topo cancelado">
-      <span class="pt-ico">✕</span>
+      <span class="pt-ico">{{ icon('x-circle', 48) }}</span>
       <div><h1>Pedido cancelado</h1><p>Pedido <strong>{{ pedido.codigo }}</strong> · o valor será estornado.</p></div>
     </div>
   {% elif pedido.status == 'retirado' %}
     <div class="pedido-topo ok">
-      <span class="pt-ico">🎉</span>
+      <span class="pt-ico">{{ icon('check-circle', 48) }}</span>
       <div><h1>Pedido retirado!</h1><p>Obrigado por comprar na MegaLoja — pedido {{ pedido.codigo }}.</p></div>
     </div>
   {% else %}
     <div class="pedido-topo ok">
-      <span class="pt-ico">✓</span>
+      <span class="pt-ico">{{ icon('check-circle', 48) }}</span>
       <div><h1>Pedido confirmado!</h1><p>Pedido <strong>{{ pedido.codigo }}</strong> · retirada na {{ pedido.loja.nome }}.</p></div>
     </div>
   {% endif %}
@@ -26,7 +27,8 @@
     {% set rotulos = ['Recebido', 'Em separação', 'Pronto', 'Retirado'] %}
     {% for r in rotulos %}
       <li class="{{ 'done' if loop.index0 < atual }}{{ 'active' if loop.index0 == atual }}">
-        <span class="dot">{{ loop.index }}</span><span class="rot">{{ r }}</span>
+        <span class="dot">{{ icon('check', 18) if loop.index0 <= atual else loop.index }}</span>
+        <span class="rot">{{ r }}</span>
       </li>
     {% endfor %}
   </ol>
@@ -50,7 +52,7 @@
         <ul class="itens-lista">
           {% for item in pedido.itens %}
             <li>
-              <span class="il-emoji">{{ item.nome | emoji }}</span>
+              <span class="il-thumb">{{ icon(item.nome | cat_icon, 20) }}</span>
               <span class="il-nome">{{ item.nome }}<small>Qtd: {{ item.qtd }}</small></span>
               <span class="tag item-{{ item.status }}">{{ STATUS_LABEL[item.status] }}</span>
               <span class="il-preco">{{ item.preco | brl }}</span>
@@ -63,12 +65,12 @@
       {% set em_falta = pedido.itens | selectattr('status', 'equalto', 'em_falta') | list %}
       {% if em_falta and pedido.status not in ('cancelado', 'retirado') %}
         <section class="bloco alerta">
-          <h2>⚠️ Itens em falta — ação necessária <span class="uc">(UC09)</span></h2>
+          <h2>{{ icon('x-circle', 20) }} Itens em falta — ação necessária <span class="uc">(UC09)</span></h2>
           <p>Não encontramos um ou mais itens na separação. Escolha o que fazer:</p>
           {% for item in em_falta %}
             <form class="falta-form" method="post"
                   action="{{ url_for('decidir_falta', codigo=pedido.codigo, item_id=item.id) }}">
-              <p><strong>{{ item.nome | emoji }} {{ item.nome }}</strong> (qtd {{ item.qtd }})</p>
+              <p><strong>{{ item.nome }}</strong> (qtd {{ item.qtd }})</p>
               <div class="campo">
                 <label for="sub_{{ item.id }}">Substituir por (opcional):</label>
                 <select id="sub_{{ item.id }}" name="substituto_id">
@@ -80,7 +82,7 @@
               </div>
               <div class="acoes">
                 <button class="btn primary" type="submit" name="acao" value="substituir">Substituir</button>
-                <button class="btn" type="submit" name="acao" value="remover">Remover item</button>
+                <button class="btn out" type="submit" name="acao" value="remover">Remover item</button>
                 <button class="btn danger" type="submit" name="acao" value="cancelar">Cancelar pedido</button>
               </div>
             </form>

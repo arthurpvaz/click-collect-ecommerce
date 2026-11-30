@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Central de notificações{% endblock %}
 {% block content %}
-  <h1>Central de notificações <span class="uc">(UC11)</span></h1>
+  <h1 class="page-title">Central de notificações <span class="uc">(UC11)</span></h1>
   <p class="muted">Simula o Sistema de Notificações: mensagens automáticas enviadas ao cliente.</p>
 
   <form class="filtro" method="get" action="{{ url_for('notificacoes') }}">
     <label for="email">Filtrar por e-mail do cliente:</label>
     <input type="email" id="email" name="email" value="{{ email }}" placeholder="cliente@exemplo.com">
-    <button type="submit" class="btn">Filtrar</button>
+    <button type="submit" class="btn out">Filtrar</button>
     {% if email %}<a href="{{ url_for('notificacoes') }}">Limpar</a>{% endif %}
   </form>
 
@@ -15,7 +15,7 @@
     {% for n in notificacoes %}
       <li class="notif notif-{{ n.tipo }}">
         <div class="notif-top">
-          <span class="tag">{{ n.tipo }}</span>
+          <span class="tag ok">{{ n.tipo | replace('_', ' ') }}</span>
           <span class="muted">{{ n.criado_em | dt }}</span>
         </div>
         <p>{{ n.mensagem }}</p>

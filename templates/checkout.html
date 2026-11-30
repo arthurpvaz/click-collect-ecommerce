@@ -1,9 +1,10 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Checkout — MegaLoja{% endblock %}
 {% block content %}
   <nav class="breadcrumb" aria-label="Você está em">
-    <a href="{{ url_for('index') }}">Início</a> ›
-    <a href="{{ url_for('loja', loja_id=loja.id) }}">{{ loja.nome }}</a> ›
+    <a href="{{ url_for('index') }}">Início</a> {{ icon('chevron-right', 14) }}
+    <a href="{{ url_for('loja', loja_id=loja.id) }}">{{ loja.nome }}</a> {{ icon('chevron-right', 14) }}
     <span>Checkout</span>
   </nav>
 
@@ -16,7 +17,7 @@
       <section class="bloco">
         <h2><span class="passo">1</span> Retirada na loja</h2>
         <div class="retirada-box">
-          <span class="loja-ico">🏬</span>
+          {{ icon('store', 32) }}
           <div>
             <strong>{{ loja.nome }}</strong>
             <p class="muted">{{ loja.endereco }} · CEP {{ loja.cep }}</p>
@@ -54,32 +55,30 @@
         <fieldset class="pagamento-opcoes">
           <legend class="sr-only">Resultado do pagamento</legend>
           <label class="opt-pay"><input type="radio" name="pagamento" value="aprovar" checked>
-            <span>💳 Aprovar pagamento</span></label>
+            {{ icon('credit-card', 20) }} <span>Aprovar pagamento</span></label>
           <label class="opt-pay"><input type="radio" name="pagamento" value="recusar">
-            <span>⚠️ Simular recusa</span></label>
+            {{ icon('x-circle', 20) }} <span>Simular recusa</span></label>
         </fieldset>
       </section>
     </div>
 
     <aside class="checkout-resumo">
-      <div class="bloco resumo-card">
+      <div class="bloco">
         <h2>Resumo do pedido</h2>
         <ul class="resumo-itens">
           {% for item in itens %}
             <li>
-              <span class="ri-emoji">{{ item.nome | emoji }}</span>
+              <span class="ri-thumb">{{ icon(item.nome | cat_icon, 20) }}</span>
               <span class="ri-nome">{{ item.nome }}<small>Qtd: {{ item.qtd }}</small></span>
               <span class="ri-preco">{{ (item.preco * item.qtd) | brl }}</span>
               <input type="hidden" name="qtd_{{ item.id }}" value="{{ item.qtd }}">
             </li>
           {% endfor %}
         </ul>
-        <div class="resumo-total">
-          <span>Total</span><strong>{{ total | brl }}</strong>
-        </div>
-        <p class="parcela center">em até <strong>10x de {{ total | parcela }}</strong> sem juros</p>
-        <button type="submit" class="btn accent grande full">Confirmar e pagar</button>
-        <a class="voltar" href="{{ url_for('loja', loja_id=loja.id) }}">← Continuar comprando</a>
+        <div class="resumo-total"><span>Total</span><strong>{{ total | brl }}</strong></div>
+        <p class="parcela center">em até 10x de {{ total | parcela }} sem juros</p>
+        <button type="submit" class="btn cta grande full">Confirmar e pagar</button>
+        <a class="voltar" href="{{ url_for('loja', loja_id=loja.id) }}">{{ icon('chevron-right', 16) }} Continuar comprando</a>
       </div>
     </aside>
   </form>

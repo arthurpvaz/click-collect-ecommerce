@@ -98,7 +98,7 @@ def estoque_da_loja(loja_id):
     """UC03 — produtos da loja com disponibilidade em tempo real."""
     with get_conn() as conn, conn.cursor() as cur:
         cur.execute(
-            "SELECT p.id, p.sku, p.nome, p.preco, e.quantidade "
+            "SELECT p.id, p.sku, p.nome, p.preco, p.imagem_url, e.quantidade "
             "FROM produtos p JOIN estoque e ON e.produto_id = p.id "
             "WHERE e.loja_id = %s ORDER BY p.nome",
             (loja_id,),
@@ -509,7 +509,7 @@ def catalogo(q=None):
     """
     with get_conn() as conn, conn.cursor() as cur:
         sql = (
-            "SELECT p.id, p.sku, p.nome, p.preco, "
+            "SELECT p.id, p.sku, p.nome, p.preco, p.imagem_url, "
             "count(*) FILTER (WHERE e.quantidade > 0) AS lojas_disp "
             "FROM produtos p LEFT JOIN estoque e ON e.produto_id = p.id "
         )
@@ -517,6 +517,6 @@ def catalogo(q=None):
         if q:
             sql += "WHERE p.nome ILIKE %s "
             params.append(f"%{q}%")
-        sql += "GROUP BY p.id, p.sku, p.nome, p.preco ORDER BY p.nome"
+        sql += "GROUP BY p.id, p.sku, p.nome, p.preco, p.imagem_url ORDER BY p.nome"
         cur.execute(sql, params)
         return cur.fetchall()

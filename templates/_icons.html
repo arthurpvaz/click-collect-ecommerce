@@ -1,0 +1,13 @@
+{#- Sistema de ícones SVG de linha (set único, traço 1.75). Uso: {% from "_icons.html" import icon, stars %} -#}
+{% macro icon(name, size=20, cls='', fill=false) -%}
+<svg class="ic {{ cls }}" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24"
+     fill="{{ 'currentColor' if fill else 'none' }}" stroke="{{ 'none' if fill else 'currentColor' }}"
+     stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ ICON.get(name, ICON['box']) | safe }}</svg>
+{%- endmacro %}
+
+{% macro stars(nota, size=15) -%}
+{%- set cheias = nota | round(0, 'common') | int -%}
+<span class="stars" role="img" aria-label="{{ nota }} de 5 estrelas">
+{%- for i in range(5) -%}{{ icon('star', size, 'star', fill=(i < cheias)) }}{%- endfor -%}
+</span>
+{%- endmacro %}

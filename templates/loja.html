@@ -1,43 +1,69 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon, stars %}
 {% block title %}{{ loja.nome }} — Produtos{% endblock %}
 {% block content %}
   <nav class="breadcrumb" aria-label="Você está em">
-    <a href="{{ url_for('index') }}">Início</a> ›
-    <a href="{{ url_for('index') }}#lojas">Lojas</a> ›
+    <a href="{{ url_for('index') }}">Início</a> {{ icon('chevron-right', 14) }}
+    <a href="{{ url_for('index') }}#lojas">Lojas</a> {{ icon('chevron-right', 14) }}
     <span>{{ loja.nome }}</span>
   </nav>
 
   <div class="loja-header">
-    <h1>🏬 {{ loja.nome }}</h1>
-    <p class="muted">CEP {{ loja.cep }} · {{ loja.endereco }}</p>
-    <p class="hint">Disponibilidade em tempo real desta unidade <span class="uc">(UC03)</span>.
-       Monte seu carrinho e retire aqui.</p>
+    <h1>{{ icon('store', 26) }} {{ loja.nome }}</h1>
+    <p class="muted">{{ icon('map-pin', 14) }} CEP {{ loja.cep }} · {{ loja.endereco }}</p>
+    <p class="hint">Disponibilidade em tempo real desta unidade <span class="uc">(UC03)</span>. Monte seu carrinho e retire aqui.</p>
+  </div>
+
+  {% set cats = [] %}
+  {% for item in itens %}{% set _ = cats.append(item.nome | cat_label) %}{% endfor %}
+
+  <div class="toolbar">
+    <div class="grupo" role="group" aria-label="Filtrar por categoria">
+      <button type="button" class="chip-filtro ativo" data-cat="all">Todos</button>
+      {% for c in cats | unique %}
+        <button type="button" class="chip-filtro" data-cat="{{ c }}">{{ c }}</button>
+      {% endfor %}
+    </div>
+    <div class="grupo">
+      <label><input type="checkbox" id="soDisp"> Só disponíveis</label>
+      <label for="ordenar">{{ icon('filter', 16) }} Ordenar:</label>
+      <select id="ordenar">
+        <option value="rel">Relevância</option>
+        <option value="asc">Menor preço</option>
+        <option value="desc">Maior preço</option>
+      </select>
+    </div>
   </div>
 
   <form method="post" action="{{ url_for('checkout') }}" id="form-compra">
     <input type="hidden" name="loja_id" value="{{ loja.id }}">
 
-    <div class="produtos-grid">
+    <div class="produtos-grid" id="grid">
       {% for item in itens %}
+        {% set av = avaliacao(item.id) %}
         <article class="produto-card {{ 'esgotado' if item.quantidade == 0 }}"
-                 data-preco="{{ item.preco }}">
-          <div class="produto-thumb"><span>{{ item.nome | emoji }}</span></div>
+                 data-preco="{{ item.preco }}" data-cat="{{ item.nome | cat_label }}"
+                 data-stock="{{ 1 if item.quantidade > 0 else 0 }}">
+          <div class="produto-thumb">
+            {% if item.imagem_url %}<img src="{{ item.imagem_url }}" alt="{{ item.nome }}">
+            {% else %}{{ icon(item.nome | cat_icon, 58) }}{% endif %}
+          </div>
           <div class="produto-body">
             <h3 class="produto-nome">{{ item.nome }}</h3>
-            <p class="preco">{{ item.preco | brl }}</p>
-            <p class="parcela">em até <strong>10x de {{ item.preco | parcela }}</strong> sem juros</p>
+            <div class="rating">{{ stars(av.nota) }} <span>{{ ('%.1f' % av.nota)|replace('.', ',') }} ({{ av.n }})</span></div>
+            <p class="price">{{ item.preco | brl }}</p>
+            <p class="parcela">em até 10x de {{ item.preco | parcela }} sem juros</p>
             {% if item.quantidade > 0 %}
-              <p class="disp ok">✓ {{ item.quantidade }} em estoque</p>
+              <div class="tags"><span class="tag ok">{{ icon('check', 13) }} {{ item.quantidade }} em estoque</span></div>
               <div class="qtd-stepper" data-max="{{ item.quantidade }}">
-                <button type="button" class="step" data-dir="-1" aria-label="Diminuir">−</button>
+                <button type="button" class="step" data-dir="-1" aria-label="Diminuir">{{ icon('minus', 18) }}</button>
                 <label class="sr-only" for="qtd_{{ item.id }}">Quantidade de {{ item.nome }}</label>
-                <input type="number" id="qtd_{{ item.id }}" name="qtd_{{ item.id }}"
-                       min="0" max="{{ item.quantidade }}" value="0" inputmode="numeric">
-                <button type="button" class="step" data-dir="1" aria-label="Aumentar">+</button>
+                <input type="number" id="qtd_{{ item.id }}" name="qtd_{{ item.id }}" min="0" max="{{ item.quantidade }}" value="0" inputmode="numeric">
+                <button type="button" class="step" data-dir="1" aria-label="Aumentar">{{ icon('plus', 18) }}</button>
               </div>
             {% else %}
-              <p class="disp off">Produto esgotado</p>
-              <button type="button" class="btn bloco-btn" disabled>Indisponível</button>
+              <div class="tags"><span class="tag off">Esgotado</span></div>
+              <button type="button" class="btn out bloco-btn" disabled>Indisponível</button>
             {% endif %}
           </div>
         </article>
@@ -49,35 +75,51 @@
         <span class="muted">Subtotal do carrinho</span>
         <strong id="subtotal">R$ 0,00</strong>
       </div>
-      <button type="submit" class="btn accent grande">Ir para o checkout →</button>
+      <button type="submit" class="btn cta grande">Ir para o checkout {{ icon('arrow-right', 18) }}</button>
     </div>
   </form>
 {% endblock %}
 
 {% block scripts %}
 <script>
-  // Steppers de quantidade + subtotal ao vivo (aprimoramento progressivo).
+  // Subtotal ao vivo + steppers
   const brl = v => "R$ " + v.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-  function atualizaSubtotal() {
-    let total = 0;
-    document.querySelectorAll(".produto-card").forEach(card => {
-      const inp = card.querySelector('input[type="number"]');
-      const preco = parseFloat(card.dataset.preco || "0");
-      if (inp) total += preco * (parseInt(inp.value) || 0);
+  function subtotal() {
+    let t = 0;
+    document.querySelectorAll(".produto-card").forEach(c => {
+      const i = c.querySelector('input[type="number"]');
+      if (i) t += parseFloat(c.dataset.preco || 0) * (parseInt(i.value) || 0);
     });
-    const el = document.getElementById("subtotal");
-    if (el) el.textContent = brl(total);
+    document.getElementById("subtotal").textContent = brl(t);
   }
   document.querySelectorAll(".qtd-stepper").forEach(st => {
-    const inp = st.querySelector('input[type="number"]');
-    const max = parseInt(st.dataset.max || "99");
+    const inp = st.querySelector('input'), max = parseInt(st.dataset.max || "99");
     st.querySelectorAll(".step").forEach(b => b.addEventListener("click", () => {
-      let v = (parseInt(inp.value) || 0) + parseInt(b.dataset.dir);
-      inp.value = Math.max(0, Math.min(max, v));
-      atualizaSubtotal();
+      inp.value = Math.max(0, Math.min(max, (parseInt(inp.value) || 0) + parseInt(b.dataset.dir)));
+      subtotal();
     }));
-    inp.addEventListener("input", atualizaSubtotal);
+    inp.addEventListener("input", subtotal);
   });
-  atualizaSubtotal();
+  subtotal();
+
+  // Filtro por categoria + disponibilidade + ordenação
+  const grid = document.getElementById("grid");
+  const cards = [...grid.children];
+  let cat = "all", onlyDisp = false, ord = "rel";
+  function apply() {
+    let vis = cards.filter(c =>
+      (cat === "all" || c.dataset.cat === cat) && (!onlyDisp || c.dataset.stock === "1"));
+    const hide = cards.filter(c => !vis.includes(c));
+    if (ord === "asc") vis.sort((a, b) => a.dataset.preco - b.dataset.preco);
+    if (ord === "desc") vis.sort((a, b) => b.dataset.preco - a.dataset.preco);
+    vis.forEach(c => { c.style.display = ""; grid.appendChild(c); });
+    hide.forEach(c => c.style.display = "none");
+  }
+  document.querySelectorAll(".chip-filtro").forEach(ch => ch.addEventListener("click", () => {
+    document.querySelectorAll(".chip-filtro").forEach(x => x.classList.remove("ativo"));
+    ch.classList.add("ativo"); cat = ch.dataset.cat; apply();
+  }));
+  document.getElementById("soDisp").addEventListener("change", e => { onlyDisp = e.target.checked; apply(); });
+  document.getElementById("ordenar").addEventListener("change", e => { ord = e.target.value; apply(); });
 </script>
 {% endblock %}

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Fila de separação{% endblock %}
 {% block content %}
-  <h1>Fila de separação <span class="uc">(UC08)</span></h1>
+  <h1 class="page-title">Fila de separação <span class="uc">(UC08)</span></h1>
   <p class="muted">Interface do funcionário da loja (otimizada para tablet).</p>
 
   <form class="filtro" method="get" action="{{ url_for('loja_fila') }}">
@@ -29,7 +29,7 @@
         <p class="muted">Prazo: {{ p.prazo_retirada | dt }}</p>
       </a>
     {% else %}
-      <p>Nenhum pedido aguardando separação. 🎉</p>
+      <p>Nenhum pedido aguardando separação.</p>
     {% endfor %}
   </div>
 {% endblock %}

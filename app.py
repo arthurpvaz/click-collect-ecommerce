@@ -48,21 +48,94 @@ def dt(valor):
     return valor.astimezone(svc.FUSO).strftime("%d/%m/%Y %H:%M")
 
 
-# Miniatura por categoria do produto (evita depender de hospedar imagens).
-_EMOJIS = [
-    ("fone", "🎧"), ("teclado", "⌨️"), ("mouse", "🖱️"), ("monitor", "🖥️"),
-    ("hdmi", "🔌"), ("cabo", "🔌"), ("webcam", "📷"), ("câmera", "📷"),
-    ("ssd", "💾"), ("hd", "💾"), ("carregador", "🔋"), ("bateria", "🔋"),
+# Conjunto único de ícones SVG de linha (estilo Lucide, traço 1.75) — zero emoji na UI.
+# Cada valor é o conteúdo interno de um <svg viewBox="0 0 24 24">, renderizado pela
+# macro icon() em templates/_icons.html.
+ICON = {
+    "search": '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+    "bell": '<path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+    "user": '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+    "bag": '<path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
+    "menu": '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    "chevron-right": '<path d="m9 6 6 6-6 6"/>',
+    "chevron-down": '<path d="m6 9 6 6 6-6"/>',
+    "arrow-right": '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+    "star": '<path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.1l1-5.8L3.5 9.2l5.9-.9L12 3Z"/>',
+    "check": '<path d="M20 6 9 17l-5-5"/>',
+    "check-circle": '<circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+    "x-circle": '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
+    "clock": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    "truck": '<path d="M3 7h11v8H3zM14 10h4l3 3v2h-7z"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17.5" cy="17.5" r="1.6"/>',
+    "shield": '<path d="M12 3l7 3v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3Z"/><path d="m9.5 12 1.8 1.8 3.2-3.6"/>',
+    "credit-card": '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>',
+    "map-pin": '<path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/>',
+    "store": '<path d="M4 9l1.2-4h13.6L20 9"/><path d="M5 9v10h14V9"/><path d="M4 9a2.4 2.4 0 0 0 4.8 0 2.4 2.4 0 0 0 4.8 0 2.4 2.4 0 0 0 4.8 0"/><path d="M9.5 19v-5h5v5"/>',
+    "package": '<path d="M12 3 4 7v10l8 4 8-4V7l-8-4Z"/><path d="M4 7l8 4 8-4M12 11v10"/>',
+    "minus": '<path d="M5 12h14"/>',
+    "plus": '<path d="M12 5v14M5 12h14"/>',
+    "filter": '<path d="M3 5h18l-7 8v6l-4-2v-4L3 5Z"/>',
+    "list": '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+    "headphones": '<path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4" height="7" rx="2"/><rect x="17" y="13" width="4" height="7" rx="2"/>',
+    "keyboard": '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+    "mouse": '<rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 7v3"/>',
+    "monitor": '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/>',
+    "plug": '<path d="M9 3v4M15 3v4"/><path d="M6 7h12v3a6 6 0 0 1-12 0V7Z"/><path d="M12 16v5"/>',
+    "camera": '<rect x="3" y="7" width="18" height="12" rx="2"/><circle cx="12" cy="13" r="3.2"/><path d="M8.5 7 10 5h4l1.5 2"/>',
+    "hard-drive": '<rect x="3" y="12" width="18" height="7" rx="2"/><path d="M5 12l3-6h8l3 6"/><path d="M15 15.5h2M7 15.5h.01"/>',
+    "battery": '<rect x="3" y="8" width="15" height="8" rx="2"/><path d="M21 11v2"/><path d="m10 9-2 3h3l-2 3"/>',
+    "box": '<path d="M12 3 4 7v10l8 4 8-4V7l-8-4Z"/><path d="M4 7l8 4 8-4"/>',
+    "pix": '<path d="M12 3.5 20.5 12 12 20.5 3.5 12 12 3.5Z"/><path d="M8 8l4 4 4-4M8 16l4-4 4 4"/>',
+    "barcode": '<path d="M4 6v12M7 6v12M9.5 6v12M12 6v12M14.5 6v12M17 6v12M20 6v12"/>',
+    "wallet": '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M16 12h3.5"/>',
+}
+app.jinja_env.globals["ICON"] = ICON
+
+# Mapeia produto -> ícone de categoria (thumbnail de catálogo, sem emoji).
+_CATEGORIAS = [
+    ("fone", "headphones"), ("teclado", "keyboard"), ("mouse", "mouse"),
+    ("monitor", "monitor"), ("hdmi", "plug"), ("cabo", "plug"),
+    ("webcam", "camera"), ("câmera", "camera"), ("camera", "camera"),
+    ("ssd", "hard-drive"), ("hd", "hard-drive"),
+    ("carregador", "battery"), ("bateria", "battery"),
 ]
 
 
-@app.template_filter("emoji")
-def emoji(nome):
+@app.template_filter("cat_icon")
+def cat_icon(nome):
     n = (nome or "").lower()
-    for chave, icone in _EMOJIS:
+    for chave, ic in _CATEGORIAS:
         if chave in n:
-            return icone
-    return "📦"
+            return ic
+    return "box"
+
+
+_CAT_LABELS = [
+    ("fone", "Áudio"), ("teclado", "Periféricos"), ("mouse", "Periféricos"),
+    ("monitor", "Monitores"), ("hdmi", "Acessórios"), ("cabo", "Acessórios"),
+    ("webcam", "Câmeras"), ("câmera", "Câmeras"), ("camera", "Câmeras"),
+    ("ssd", "Armazenamento"), ("hd", "Armazenamento"),
+    ("carregador", "Acessórios"), ("bateria", "Acessórios"),
+]
+
+
+@app.template_filter("cat_label")
+def cat_label(nome):
+    n = (nome or "").lower()
+    for chave, lbl in _CAT_LABELS:
+        if chave in n:
+            return lbl
+    return "Outros"
+
+
+def _avaliacao(pid):
+    """Nota e nº de avaliações determinísticos por produto (apenas apresentação)."""
+    pid = int(pid or 0)
+    nota = 3.7 + ((pid * 7) % 13) / 10.0
+    nota = min(nota, 5.0)
+    return {"nota": round(nota, 1), "n": 24 + (pid * 37) % 460}
+
+
+app.jinja_env.globals["avaliacao"] = _avaliacao
 
 
 @app.template_filter("parcela")

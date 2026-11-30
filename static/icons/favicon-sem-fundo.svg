@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+
+<!-- alça -->
+<path d="M39.6 33 V27 A10.4 10.4 0 0 1 60.4 27 V33" fill="none" stroke="#124434" stroke-width="6.2" stroke-linecap="round"/>
+<path d="M39.6 33 V27 A10.4 10.4 0 0 1 60.4 27 V33" fill="none" stroke="#21745a" stroke-width="2.4" stroke-linecap="round"/>
+<!-- corpo da sacola -->
+<path d="M33.2 29.6 H66.8 Q69.6 29.6 70.4 32.4 L76.3 71 Q77.2 80.3 67.5 80.3 H32.5 Q22.8 80.3 23.7 71 L29.6 32.4 Q30.4 29.6 33.2 29.6 Z" fill="#21745a" stroke="#124434" stroke-width="1.9" stroke-linejoin="round"/>
+<path d="M30.8 54.4 H69.2 V64 A10 10 0 0 1 59.2 74 H40.8 A10 10 0 0 1 30.8 64 Z" fill="none" stroke="#124434" stroke-width="1.8" stroke-linejoin="round"/>
+<!-- pin -->
+<path d="M38.3 53.2 A12.4 12.4 0 0 1 63.1 53.2 C63.1 60 56 65.5 51.2 70.4 C46 65.5 38.3 60 38.3 53.2 Z" fill="#e8572c" stroke="#8c2a0e" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="48.6" cy="53" r="4" fill="#8c2a0e"/>
+<!-- seta -->
+<path d="M48.6 53 L58.6 45.2" stroke="#8c2a0e" stroke-width="4.4" stroke-linecap="round"/>
+<path d="M48.6 53 L58.6 45.2" stroke="#e8572c" stroke-width="1.7" stroke-linecap="round"/>
+<path d="M64.6 40 L61.4 48.4 L55.7 41.4 Z" fill="#e8572c" stroke="#8c2a0e" stroke-width="1.6" stroke-linejoin="round"/>
+</svg>

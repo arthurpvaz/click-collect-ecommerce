@@ -50,6 +50,10 @@ def init_once():
         return
     with open(SCHEMA_PATH, encoding="utf-8") as fh:
         script = fh.read()
+    # Remove comentários "-- ..." antes de dividir por ";" (um ';' dentro de um
+    # comentário quebraria o split ingênuo).
+    import re
+    script = re.sub(r"--[^\n]*", "", script)
     with get_conn() as conn, conn.cursor() as cur:
         for stmt in script.split(";"):
             if stmt.strip():

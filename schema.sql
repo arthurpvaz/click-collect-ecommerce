@@ -12,8 +12,12 @@ CREATE TABLE IF NOT EXISTS produtos (
     id    integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     sku   text UNIQUE NOT NULL,
     nome  text NOT NULL,
-    preco numeric(10,2) NOT NULL
+    preco numeric(10,2) NOT NULL,
+    imagem_url text          -- opcional: URL de foto real (se vazio, usa ícone da categoria)
 );
+
+-- Migração aditiva para bancos já existentes (idempotente).
+ALTER TABLE produtos ADD COLUMN IF NOT EXISTS imagem_url text;
 
 -- Estoque por loja (UC03 / RNF: estoque em tempo real por unidade)
 CREATE TABLE IF NOT EXISTS estoque (

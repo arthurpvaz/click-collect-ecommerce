@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="pt-br">
+{% from "_icons.html" import icon %}
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,21 +11,23 @@
   <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='icons/favicon-16.png') }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
   <link rel="manifest" href="{{ url_for('static', filename='icons/site.webmanifest') }}">
-  <meta name="theme-color" content="#1f4e79">
+  <meta name="theme-color" content="#1f6e57">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
-  <!-- Barra utilitária (topo): benefício + acesso ao painel da loja -->
   <div class="utility-bar">
     <div class="wrap">
-      <span class="util-left">🚚 Retirada grátis na loja • 💳 em até 10x sem juros</span>
+      <span class="util-left">
+        <span>{{ icon('truck', 16) }} Retirada grátis na loja</span>
+        <span>{{ icon('credit-card', 16) }} em até 10x sem juros</span>
+      </span>
       <span class="util-right">
-        <span class="relogio" title="Relógio do sistema (área Temporizador)">🕒 {{ hora_simulada | dt }}</span>
+        <span class="relogio" title="Relógio do sistema (área Temporizador)">{{ icon('clock', 15) }} {{ hora_simulada | dt }}</span>
         <span class="painel">
           Painel da loja:
           <a href="{{ url_for('loja_fila') }}">Separação</a>
@@ -35,35 +38,25 @@
     </div>
   </div>
 
-  <!-- Header principal: logo + busca + ações -->
-  <header class="site-header">
+  <header class="site-header" id="siteHeader">
     <div class="wrap header-inner">
       <a class="logo" href="{{ url_for('index') }}">
-        <img class="logo-mark" src="{{ url_for('static', filename='icons/favicon.svg') }}"
-             alt="" width="40" height="40">
+        <img class="logo-mark" src="{{ url_for('static', filename='icons/favicon.svg') }}" alt="" width="38" height="38">
         <span class="logo-text">Mega<strong>Loja</strong></span>
       </a>
-
       <form class="busca" method="get" action="{{ url_for('index') }}" role="search">
         <input type="search" name="q" value="{{ q if q is defined else '' }}"
-               placeholder="Busque por produtos, marcas e mais…" aria-label="Buscar produtos">
-        <button type="submit" aria-label="Buscar">🔍</button>
+               placeholder="Buscar produtos para retirar na loja…" aria-label="Buscar produtos">
+        <button type="submit" aria-label="Buscar">{{ icon('search', 20, cls='', fill=false) }}</button>
       </form>
-
       <nav class="acoes-header" aria-label="Ações da conta">
-        <a href="{{ url_for('notificacoes') }}" class="acao">
-          <span class="acao-ico">🔔</span><span class="acao-txt">Notificações</span>
-        </a>
-        <a href="{{ url_for('index') }}" class="acao">
-          <span class="acao-ico">👤</span><span class="acao-txt">Minha conta</span>
-        </a>
+        <a href="{{ url_for('notificacoes') }}" class="acao">{{ icon('bell', 22) }}<span class="acao-txt">Avisos</span></a>
+        <a href="{{ url_for('index') }}" class="acao">{{ icon('user', 22) }}<span class="acao-txt">Conta</span></a>
       </nav>
     </div>
-
-    <!-- Faixa de departamentos -->
     <div class="dept-strip">
       <div class="wrap">
-        <a href="{{ url_for('index') }}">☰ Todos os produtos</a>
+        <a href="{{ url_for('index') }}">{{ icon('menu', 18) }} Todos os produtos</a>
         <a href="{{ url_for('index', q='Fone') }}">Áudio</a>
         <a href="{{ url_for('index', q='Teclado') }}">Periféricos</a>
         <a href="{{ url_for('index', q='Monitor') }}">Monitores</a>
@@ -77,7 +70,9 @@
     {% if mensagens %}
       <div class="wrap flash-area" role="status" aria-live="polite">
         {% for categoria, msg in mensagens %}
-          <div class="flash flash-{{ categoria }}">{{ msg }}</div>
+          <div class="flash flash-{{ categoria }}">
+            {{ icon('check-circle', 18) if categoria == 'ok' else icon('x-circle', 18) }} {{ msg }}
+          </div>
         {% endfor %}
       </div>
     {% endif %}
@@ -92,14 +87,14 @@
       <div>
         <h4>Institucional</h4>
         <a href="{{ url_for('index') }}">Sobre a MegaLoja</a>
-        <a href="{{ url_for('index') }}">Lojas físicas</a>
+        <a href="{{ url_for('index') }}">Nossas lojas</a>
         <a href="{{ url_for('index') }}">Trabalhe conosco</a>
       </div>
       <div>
         <h4>Atendimento</h4>
-        <a href="{{ url_for('notificacoes') }}">Minhas notificações</a>
+        <a href="{{ url_for('notificacoes') }}">Meus avisos</a>
         <a href="{{ url_for('index') }}">Central de ajuda</a>
-        <a href="{{ url_for('index') }}">Trocas e devoluções</a>
+        <a href="{{ url_for('index') }}">Como retirar na loja</a>
       </div>
       <div>
         <h4>Click &amp; Collect</h4>
@@ -108,9 +103,11 @@
         <a href="{{ url_for('balcao') }}">Balcão de retirada</a>
       </div>
       <div>
-        <h4>Formas de pagamento</h4>
-        <div class="pay-icons">💳 💠 🏦 📱</div>
-        <p class="muted">Pix, cartão e boleto</p>
+        <h4>Pagamento</h4>
+        <div class="pay-icons">
+          {{ icon('pix', 24) }}{{ icon('credit-card', 24) }}{{ icon('barcode', 24) }}{{ icon('wallet', 24) }}
+        </div>
+        <p class="muted" style="margin-top:8px">Pix, cartão em 10x e boleto</p>
       </div>
     </div>
     <div class="footer-base">
@@ -118,6 +115,12 @@
     </div>
   </footer>
 
+  <script>
+    // Sombra sutil no header só ao rolar.
+    const h = document.getElementById('siteHeader');
+    const onScroll = () => h.classList.toggle('scrolled', window.scrollY > 8);
+    onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+  </script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

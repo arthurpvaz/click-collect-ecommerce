@@ -1,13 +1,14 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}Separar pedido {{ pedido.codigo }}{% endblock %}
 {% block content %}
-  <p><a href="{{ url_for('loja_fila') }}">&larr; Voltar para a fila</a></p>
-  <h1>Separar pedido {{ pedido.codigo }}</h1>
+  <nav class="breadcrumb"><a href="{{ url_for('loja_fila') }}">{{ icon('chevron-right', 14) }} Voltar para a fila</a></nav>
+  <h1 class="page-title">Separar pedido {{ pedido.codigo }}</h1>
   <p class="muted">{{ pedido.loja.nome }} · Status: <strong>{{ STATUS_LABEL[pedido.status] }}</strong>
      · Prazo: {{ pedido.prazo_retirada | dt }}</p>
 
   {% if pedido.status in ('retirado', 'cancelado') %}
-    <p class="aviso">Este pedido está <strong>{{ STATUS_LABEL[pedido.status] }}</strong> e não pode mais ser alterado.</p>
+    <p class="aviso">{{ icon('shield', 18) }} Este pedido está <strong>{{ STATUS_LABEL[pedido.status] }}</strong> e não pode mais ser alterado.</p>
   {% endif %}
 
   <table class="tabela tabela-tablet">
@@ -21,10 +22,10 @@
           <td class="acoes-celula">
             {% if item.status == 'pendente' and pedido.status in ('recebido', 'em_separacao') %}
               <form method="post" action="{{ url_for('separar_item', pedido_id=pedido.id, item_id=item.id) }}">
-                <button class="btn primary grande" type="submit">✓ Separado</button>
+                <button class="btn primary grande" type="submit">{{ icon('check', 18) }} Separado</button>
               </form>
               <form method="post" action="{{ url_for('item_falta', pedido_id=pedido.id, item_id=item.id) }}">
-                <button class="btn danger grande" type="submit">✗ Em falta</button>
+                <button class="btn danger grande" type="submit">{{ icon('x-circle', 18) }} Em falta</button>
               </form>
             {% else %}
               <span class="muted">—</span>
@@ -37,7 +38,7 @@
 
   {% if pedido.status in ('recebido', 'em_separacao') %}
     <form method="post" action="{{ url_for('pedido_pronto', pedido_id=pedido.id) }}" class="acoes">
-      <button class="btn primary grande" type="submit">Marcar pedido como PRONTO <span class="uc">(UC10)</span></button>
+      <button class="btn cta grande" type="submit">{{ icon('check-circle', 18) }} Marcar pedido como PRONTO <span class="uc">(UC10)</span></button>
     </form>
     <p class="hint">Só é possível marcar como pronto quando não houver itens pendentes
        (itens em falta precisam ser resolvidos pelo cliente antes).</p>
