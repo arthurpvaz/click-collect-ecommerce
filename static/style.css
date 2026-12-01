@@ -47,6 +47,10 @@ body {
   margin: 0; background: var(--bg); color: var(--ink);
   font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   line-height: 1.5; -webkit-font-smoothing: antialiased;
+  /* Sticky footer: ocupa ao menos a tela toda e empilha em coluna, para o rodapé
+     ir ao fim quando o conteúdo é curto (sem faixa de fundo sobrando abaixo). */
+  min-height: 100vh; min-height: 100dvh;
+  display: flex; flex-direction: column;
 }
 h1, h2, h3, h4, .ff-display { font-family: "Space Grotesk", system-ui, sans-serif; }
 h1 { font-size: 32px; line-height: 1.15; margin: 0 0 12px; }
@@ -57,7 +61,7 @@ a:hover { text-decoration: underline; }
 img, svg { max-width: 100%; }
 /* Container fluido. --wrap-max cresce em telas grandes (ver breakpoints no fim). */
 .wrap { max-width: var(--wrap-max, 1200px); margin: 0 auto; padding: 0 clamp(16px, 4vw, 24px); }
-.pagina { padding-block: 24px 48px; }
+.pagina { padding-block: 24px 48px; flex: 1 0 auto; }  /* cresce p/ empurrar o rodapé */
 .muted { color: var(--n600); }
 .hint { color: var(--n600); font-size: 14px; }
 .uc { font-size: 11px; color: var(--n400); font-weight: 400; font-family: Inter; }

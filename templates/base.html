@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}MegaLoja — Compre online e retire na loja{% endblock %}</title>
   <link rel="icon" href="{{ url_for('static', filename='icons/favicon.ico') }}" sizes="any">
-  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icons/favicon.svg') }}">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icons/favicon-sem-fundo.svg') }}">
   <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='icons/favicon-32.png') }}">
   <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='icons/favicon-16.png') }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
@@ -41,7 +41,7 @@
   <header class="site-header" id="siteHeader">
     <div class="wrap header-inner">
       <a class="logo" href="{{ url_for('index') }}">
-        <img class="logo-mark" src="{{ url_for('static', filename='icons/favicon.svg') }}" alt="" width="38" height="38">
+        <img class="logo-mark" src="{{ url_for('static', filename='icons/favicon-sem-fundo.svg') }}" alt="" width="38" height="38">
         <span class="logo-text">Mega<strong>Loja</strong></span>
       </a>
       <form class="busca" method="get" action="{{ url_for('index') }}" role="search">
