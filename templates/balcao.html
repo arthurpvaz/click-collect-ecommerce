@@ -30,6 +30,7 @@
           <strong>{{ resultado.autorizado_nome }}</strong>
           ({{ resultado.autorizado_doc or 'sem documento' }}). Confira a identificação.</p>
       {% endif %}
+      <div class="table-scroll">
       <table class="tabela">
         <thead><tr><th>Produto</th><th>Qtd</th><th>Situação</th></tr></thead>
         <tbody>
@@ -39,6 +40,7 @@
           {% endfor %}
         </tbody>
       </table>
+      </div>
       <p class="hint">Código marcado como utilizado — não poderá ser usado novamente.</p>
     </div>
   {% endif %}

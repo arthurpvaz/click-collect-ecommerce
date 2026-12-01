@@ -11,6 +11,7 @@
     <p class="aviso">{{ icon('shield', 18) }} Este pedido está <strong>{{ STATUS_LABEL[pedido.status] }}</strong> e não pode mais ser alterado.</p>
   {% endif %}
 
+  <div class="table-scroll">
   <table class="tabela tabela-tablet">
     <thead><tr><th>Produto</th><th>Qtd</th><th>Situação</th><th>Ações</th></tr></thead>
     <tbody>
@@ -35,6 +36,7 @@
       {% endfor %}
     </tbody>
   </table>
+  </div>
 
   {% if pedido.status in ('recebido', 'em_separacao') %}
     <form method="post" action="{{ url_for('pedido_pronto', pedido_id=pedido.id) }}" class="acoes">

@@ -19,6 +19,7 @@
   <section class="bloco">
     <h2>Pedidos em aberto (sujeitos a expiração)</h2>
     {% if pedidos %}
+      <div class="table-scroll">
       <table class="tabela">
         <thead><tr><th>Código</th><th>Loja</th><th>Status</th><th>Prazo</th><th>Ação</th></tr></thead>
         <tbody>
@@ -38,6 +39,7 @@
           {% endfor %}
         </tbody>
       </table>
+      </div>
     {% else %}
       <p class="muted">Nenhum pedido em aberto no momento.</p>
     {% endif %}
