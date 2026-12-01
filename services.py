@@ -219,9 +219,17 @@ def _hidratar(cur, pedido):
 # QR Code (UC05 / UC12)                                                        #
 # --------------------------------------------------------------------------- #
 def qr_svg(dado):
+    import re
     buff = io.BytesIO()
-    segno.make(dado, error="m").save(buff, kind="svg", scale=4, border=2, dark="#0b3d6b")
-    return buff.getvalue().decode("utf-8")
+    segno.make(dado, error="m").save(buff, kind="svg", scale=4, border=2, dark="#17594a")
+    svg = buff.getvalue().decode("utf-8")
+    # segno gera o <svg> com width/height fixos e SEM viewBox; sem viewBox o CSS
+    # width:100% não escala (o QR fica no canto e parece descentralizado). Injeta o
+    # viewBox a partir das dimensões para o SVG escalar e centralizar corretamente.
+    m = re.search(r'<svg[^>]*?width="(\d+(?:\.\d+)?)"[^>]*?height="(\d+(?:\.\d+)?)"', svg)
+    if m and "viewBox" not in svg:
+        svg = svg.replace("<svg ", f'<svg viewBox="0 0 {m.group(1)} {m.group(2)}" ', 1)
+    return svg
 
 
 # --------------------------------------------------------------------------- #
