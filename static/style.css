@@ -59,9 +59,15 @@ h3 { font-size: 18px; margin: 0; }
 a { color: var(--p700); text-decoration: none; }
 a:hover { text-decoration: underline; }
 img, svg { max-width: 100%; }
-/* Container fluido. --wrap-max cresce em telas grandes (ver breakpoints no fim). */
-.wrap { max-width: var(--wrap-max, 1200px); margin: 0 auto; padding: 0 clamp(16px, 4vw, 24px); }
-.pagina { padding-block: 24px 48px; flex: 1 0 auto; }  /* cresce p/ empurrar o rodapé */
+/* Container fluido. --wrap-max cresce em telas grandes (ver breakpoints no fim).
+   width:100% é essencial: sem ele, como o body é flex column, a margin:auto faria
+   o container encolher até o conteúdo (layout "espremido"). */
+.wrap { width: 100%; max-width: var(--wrap-max, 1200px); margin: 0 auto; padding: 0 clamp(16px, 4vw, 24px); }
+/* cresce p/ empurrar o rodapé; centraliza o conteúdo verticalmente quando a página
+   é curta (aproveita o espaço em vez de deixar um vão). Em páginas altas não há
+   espaço livre, então fica do topo normalmente (flex-basis:auto garante >= conteúdo). */
+.pagina { padding-block: 24px 48px; flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; }
+.pagina > * { flex: none; }
 .muted { color: var(--n600); }
 .hint { color: var(--n600); font-size: 14px; }
 .uc { font-size: 11px; color: var(--n400); font-weight: 400; font-family: Inter; }
